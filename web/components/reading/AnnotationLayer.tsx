@@ -2,6 +2,7 @@
 
 import type { AnnotationItem, NormalisedRect } from "@/lib/reading-api";
 import { useTranslation } from "react-i18next";
+import { usePdfMarkActions } from "./PdfMarkActions";
 import Tooltip from "@/shared/ui/Tooltip";
 
 /** Ink for each palette colour, tuned to stay readable over black-on-white text. */
@@ -44,6 +45,7 @@ export function AnnotationLayer({
   onAnnotationClick,
 }: AnnotationLayerProps) {
   const { t } = useTranslation();
+  const actions = usePdfMarkActions();
   return (
     <div className="pointer-events-none absolute inset-0">
       {annotations.map((annotation) =>
@@ -52,6 +54,8 @@ export function AnnotationLayer({
           const isFocused =
             annotation.annotation_id === highlightedAnnotationId;
           const isUnderline = annotation.kind === "underline";
+          const editable = actions && (isUnderline || annotation.kind === "highlight")
+            && !annotation.annotation_id.startsWith("pending-");
           const label =
             annotation.note ||
             annotation.quote ||
@@ -90,7 +94,27 @@ export function AnnotationLayer({
                 <button
                   type="button"
                   aria-label={label}
-                  onClick={() => onAnnotationClick?.(annotation)}
+                  aria-pressed={editable ? isFocused : undefined}
+                  onClick={event => {
+                    if (editable) {
+                      if (event.ctrlKey) return actions.open(annotation, event);
+                      event.currentTarget.focus({ preventScroll: true });
+                    }
+                    onAnnotationClick?.(annotation);
+                  }}
+                  onContextMenu={editable ? event => actions.open(annotation, event) : undefined}
+                  onKeyDown={event => {
+                    if (
+                      !editable || !isFocused || event.currentTarget !== document.activeElement ||
+                      (event.key !== "Delete" && event.key !== "Backspace") ||
+                      event.nativeEvent.isComposing || event.keyCode === 229 || event.repeat ||
+                      event.metaKey || event.ctrlKey || event.altKey || event.shiftKey ||
+                      window.getSelection()?.isCollapsed === false
+                    ) return;
+                    event.preventDefault();
+                    event.stopPropagation();
+                    actions.remove(annotation);
+                  }}
                   className="block cursor-pointer"
                 >
                   {annotation.author === "assistant" && index === 0 && (

@@ -44,6 +44,7 @@ import {
 } from "@/lib/reading-api";
 import type { PopoverAiAction } from "./AnnotationPopover";
 import { passagePrompts } from "@/lib/reading-passage-prompts";
+import { PdfMarkActions } from "./PdfMarkActions";
 import {
   PdfDocumentView,
   type JumpRequest,
@@ -1477,23 +1478,31 @@ export function ReaderPane({
               onError={setError}
             />
           ) : material.has_raw_view ? (
-            <PdfDocumentView
+            <PdfMarkActions
               key={material.material_id}
-              materialId={material.material_id}
-              unitCount={material.unit_count}
               annotations={annotations}
-              jump={materialJump}
-              highlightedAnnotationId={activeAnnotationId}
-              onSelection={openSelection}
-              onAnnotationClick={(annotation) =>
-                setActiveAnnotationId(annotation.annotation_id)
-              }
-              onVisibleLocatorChange={handleVisibleLocator}
-              // Area mode only where a reading conversation takes the question.
-              onAskRegion={readingActions ? askAboutRegion : undefined}
-              onScrollStart={pdfMaterialId ? handlePdfScrollStart : undefined}
-              onPositionChange={pdfMaterialId ? handlePdfPosition : undefined}
-            />
+              activeId={activeAnnotationId}
+              select={setActiveAnnotationId}
+              update={updateMark}
+              remove={removeMark}
+            >
+              <PdfDocumentView
+                materialId={material.material_id}
+                unitCount={material.unit_count}
+                annotations={annotations}
+                jump={materialJump}
+                highlightedAnnotationId={activeAnnotationId}
+                onSelection={openSelection}
+                onAnnotationClick={(annotation) =>
+                  setActiveAnnotationId(annotation.annotation_id)
+                }
+                onVisibleLocatorChange={handleVisibleLocator}
+                // Area mode only where a reading conversation takes the question.
+                onAskRegion={readingActions ? askAboutRegion : undefined}
+                onScrollStart={pdfMaterialId ? handlePdfScrollStart : undefined}
+                onPositionChange={pdfMaterialId ? handlePdfPosition : undefined}
+              />
+            </PdfMarkActions>
           ) : (
             <TextUnitView
               key={material.material_id}

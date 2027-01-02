@@ -70,6 +70,8 @@ Select a passage to highlight or underline it and optionally attach a note to th
 
 Selecting a passage also makes it the subject of your next message, so "explain this" means *this*, without quoting it back.
 
+In a PDF, right-click a saved highlight or underline (Control-click on Mac) to change its colour or delete it. Selecting any line targets the whole mark and keeps its note when you change colour. Click a mark and press **Delete** or **Backspace** to remove it. Press **Escape** or click elsewhere to clear the selection.
+
 ### Taking your marks with you
 
 Export from the reader's toolbar:
