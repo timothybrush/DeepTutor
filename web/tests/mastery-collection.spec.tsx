@@ -52,7 +52,7 @@ it('counts a shared path once per collection and once overall, with per-path rev
   expect([after.all.due, after.folders.get('a')?.due, after.folders.get('b')?.due]).toEqual([0, 0, 0])
 })
 
-it('excludes archived topics, excludes paused reviews and respects a cleared membership', () => {
+it('excludes archived topics without explicit review consent, excludes paused reviews and respects a cleared membership', () => {
   const archived = topic('old')
   archived.metadata.status = 'archived'
   const paused = topic('paused')
@@ -64,6 +64,18 @@ it('excludes archived topics, excludes paused reviews and respects a cleared mem
   expect(folders.get('a')).toMatchObject({ topics: 1, due: 0 })
   expect(folders.get('legacy')?.topics).toBe(1)
   expect(folders.get('b')?.queue).toEqual([])
+})
+
+it('includes an explicitly resumed archived topic once across its folders', () => {
+  const archived = topic('old')
+  archived.metadata.status = 'archived'
+  archived.review_settings = { desired_retention: 0.9, scope: 'path', paused: false }
+  const { all, folders } = collectionOverview([archived, archived], 'school')
+  expect(all).toMatchObject({ topics: 1, due: 2 })
+  expect(folders.get('a')?.queue[0]?.topic.path_id).toBe('old')
+  expect(folders.get('b')?.due).toBe(2)
+  archived.review_settings.paused = true
+  expect(collectionOverview([archived], 'school').all.due).toBe(0)
 })
 
 it('checks the live queue on entry and again before advancing, preserving scope and the review prompt', async () => {

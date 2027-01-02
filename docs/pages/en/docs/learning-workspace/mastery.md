@@ -84,7 +84,7 @@ A study session is an ordinary conversation bound to a Mastery Path. The sidebar
 
 ## Archive a topic or pause reviews
 
-Choose **Archive** from the topic card menu to hide it from the active list. Open **Archived topics** to study it or choose **Restore**. Its folder, conversations and progress stay with it. Archiving suspends scheduled reviews. Restoring a topic brings back its original schedule unless you had already paused reviews.
+Choose **Archive** from the topic card menu to hide it from the active list. Open **Archived topics** to study it or choose **Restore**. Its folder, conversations and progress stay with it. Archiving pauses reminders by default. To keep reviewing a hidden topic, choose **Resume reviews** on its archived card. Its due items return to the dashboard, calendar and folder review queue. Restoring the topic brings back the pause setting it had before archiving.
 
 Choose **Pause reviews** from the card menu or the topic’s **Review plan** to stop reminders. You can still study manually. **Resume reviews** keeps the original schedule, so overdue points appear immediately.
 

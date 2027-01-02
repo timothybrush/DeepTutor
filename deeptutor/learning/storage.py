@@ -609,6 +609,7 @@ class LearningTransaction:
         )
         if changed.rowcount:
             self.progress.topic_archived = archived
+            self.progress.review_while_archived = False
             self.touch()
             self.emit("topic.updated", {"status": status})
 

@@ -998,8 +998,8 @@ async def update_review_settings(path_id: str, body: ReviewSettingsRequest):
             ):
                 scheduler_for_progress(tx.progress).set_desired_retention(tx.progress, target)
                 changes["desired_retention"] = target
-            if body.paused is not None and tx.progress.reviews_paused != body.paused:
-                tx.progress.reviews_paused = body.paused
+            if body.paused is not None and tx.progress.reviews_suspended != body.paused:
+                tx.progress.set_reviews_paused(body.paused)
                 changes["paused"] = body.paused
             if changes:
                 tx.touch()
