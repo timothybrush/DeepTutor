@@ -90,7 +90,7 @@ export function AnnotationLayer({
                 borderRadius: isUnderline ? 0 : 2,
               }}
             >
-              <Tooltip label={label}>
+              <Tooltip label={label} suppressed={Boolean(editable && isFocused)}>
                 <button
                   type="button"
                   aria-label={label}
