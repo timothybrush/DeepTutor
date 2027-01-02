@@ -7,6 +7,7 @@ even when the heavy symbolic worker has not been spawned yet.
 
 from __future__ import annotations
 
+from dataclasses import replace
 import re
 
 from .formula_key import compute_formula_key, normalize_tex_for_key
@@ -427,6 +428,27 @@ def _symbol_appears_in_rhs(symbol_token: str, rhs: str) -> bool:
     return re.search(pattern, rhs) is not None
 
 
+_FUNCTION = re.compile(r"([a-zA-Z])\s*\(\s*([a-zA-Z])\s*\)\s*=\s*(.+)", re.DOTALL)
+_FIRST_DERIVATIVE = re.compile(r"([a-zA-Z])\s*'\s*\(\s*([a-zA-Z]|\\pi|-?\d{1,4})\s*\)")
+
+
+def _bind_derivative(
+    claim: RelationClaim, definitions: dict[str, tuple[str, str] | None]
+) -> RelationClaim:
+    match = _FIRST_DERIVATIVE.fullmatch(claim.lhs_tex)
+    if not match or claim.op != "=" or claim.precheck_undecidable:
+        return claim
+    name, argument = match.groups()
+    definition = definitions.get(name)
+    if (
+        not definition
+        or claim.has_condition_context
+        or (argument.isalpha() and argument != definition[0])
+    ):
+        return replace(claim, precheck_undecidable=UndecidableReason.UNSUPPORTED_CONSTRUCT)
+    return replace(claim, derivative_of=(*definition, argument))
+
+
 def _is_definition_pair(lhs_tex: str, op: str, rhs_tex: str) -> bool:
     if op != "=":
         return False
@@ -439,6 +461,8 @@ def _is_definition_pair(lhs_tex: str, op: str, rhs_tex: str) -> bool:
     if lhs_tex.startswith(("+", "-")) and re.fullmatch(r"[+-]?\d+(?:\.\d+)?", rhs_tex):
         if _SIMPLE_SYMBOL_LHS_RE.fullmatch(lhs_tex[1:]):
             lhs_tex = lhs_tex[1:]
+    if _FIRST_DERIVATIVE.fullmatch(lhs_tex):
+        return False
     base = _extract_base_symbol_name(lhs_tex)
     if not base:
         return False
@@ -708,6 +732,7 @@ def extract_verifiable_formulas(
 
     masked = _mask_code(markdown)
     cap = max(1, int(max_formulas))
+    definitions: dict[str, tuple[str, str] | None] = {}
     results: list[ExtractedFormula] = []
     overflow = 0
 
@@ -725,6 +750,14 @@ def extract_verifiable_formulas(
             inner,
             has_condition_context=cond_ctx,
         )
+        # Only standalone, earlier definitions can supply context. Never
+        # guess which binding was meant after the function is redefined.
+        if definition := _FUNCTION.fullmatch(_strip_outer_decorations(inner)):
+            name, variable, expression = definition.groups()
+            if name in definitions or not skipped_def or len(expression) > 256 or name == variable:
+                definitions[name] = None
+            else:
+                definitions[name] = (variable, expression)
         if skipped_def or not claims:
             continue
         if len(inner) > 1024 or len(claims) > 8 or len(results) >= cap:
@@ -735,7 +768,7 @@ def extract_verifiable_formulas(
                 formula_key=key,
                 raw_tex=inner.strip(),
                 display_mode=is_display,
-                claims=claims,
+                claims=tuple(_bind_derivative(claim, definitions) for claim in claims),
                 skipped_as_definition=False,
             )
         )

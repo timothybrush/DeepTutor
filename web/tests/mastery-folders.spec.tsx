@@ -404,6 +404,23 @@ describe('archiving and pausing topics', () => {
     expect(api.updateMasteryReviewSettings).not.toHaveBeenCalled()
   })
 
+  it('can review an archived topic without restoring it to the active list', async () => {
+    const archived = topic('vectors', 'Vectors', 'f-math')
+    archived.metadata.status = 'archived'
+    archived.review_settings = { paused: false, scope: 'path', desired_retention: 0.9 }
+    archived.reviews = [{ due: true, knowledge_point_id: 'v' }] as MasteryTopic['reviews']
+    const changed = vi.fn()
+    atlas({ topics: [archived], onFoldersChanged: changed })
+    expect(within(section('Math')).queryByRole('link')).toBeNull()
+    expect(screen.getByRole('link', { name: /Start review/ })).toBeVisible()
+    fireEvent.click(screen.getByText(/Archived topics/))
+    fireEvent.click(screen.getByRole('button', { name: 'Topic actions: Vectors' }))
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Pause reviews' }))
+    await waitFor(() => expect(changed).toHaveBeenCalledOnce())
+    expect(api.updateMasteryReviewSettings).toHaveBeenCalledWith('vectors', { paused: true })
+    expect(api.setMasteryTopicArchived).not.toHaveBeenCalled()
+  })
+
   it('keeps paused reviews paused on archive and reports a failed resume', async () => {
     const paused = topic('vectors', 'Vectors')
     paused.review_settings = { paused: true, scope: 'path', desired_retention: 0.95 }

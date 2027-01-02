@@ -6,8 +6,8 @@ as-is, a budget above the model's output limit is rejected with HTTP 400, and
 on a local server the prompt plus the budget must fit in the context window.
 So every request carries ``min(budget, model output limit, window // 2)``.
 
-``KNOWN_OUTPUT_LIMITS`` lists models whose output limit is below the budgets
-DeepTutor uses (values from models.dev, 2026-11-27). Models not listed are
+``KNOWN_OUTPUT_LIMITS`` lists per-model ceilings (models.dev, 2026-11-27,
+unless otherwise noted). Models not listed are
 sent the budget unchanged.
 """
 
@@ -28,6 +28,8 @@ KNOWN_OUTPUT_LIMITS: dict[str, int] = {
     "gpt-4.1-nano": 32768,
     "glm-4.5v": 16384,
     "glm-4.6v": 32768,
+    # Native MiniMax request ceiling reported in #3240.
+    "minimax-m4": 262_144,
     "qwen-max": 8192,
     "qwen-plus": 32768,
     "qwen-flash": 32768,

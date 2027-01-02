@@ -13,6 +13,7 @@ export type PlanStatus = {
   connected: boolean
   sharing: boolean
   web_search_enabled?: boolean
+  search_policy?: 'available' | 'configured' | 'disabled'
   pending: boolean
   account: string | null
   active_account_id: string | null

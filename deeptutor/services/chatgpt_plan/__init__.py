@@ -758,18 +758,34 @@ def available() -> bool:
     return _session is not None
 
 
-def search_allowed() -> bool:
-    """Recheck current settings even when a saved turn requested search."""
+def search_policy() -> str:
+    """Resolve policy separately from the account's opt-in and request scope."""
     from deeptutor.services.config import resolve_search_runtime_config
+    from deeptutor.services.config.search_providers import SEARCH_FALLBACK_PROVIDER
     from deeptutor.services.search import _get_web_search_config
     from deeptutor.services.settings.interface_settings import get_enabled_optional_tools
 
-    return (
-        "web_search" in get_enabled_optional_tools()
-        and get_session().web_search_enabled()
-        and _get_web_search_config().get("enabled", True)
-        and resolve_search_runtime_config().requested_provider != "none"
-    )
+    if "web_search" not in get_enabled_optional_tools() or not _get_web_search_config().get(
+        "enabled", True
+    ):
+        return "disabled"
+    config = resolve_search_runtime_config()
+    if config.requested_provider == "none":
+        return "disabled"
+    # Native search cannot route a plan conversation to an external engine.
+    # Preserve explicit choices, including profiles with missing credentials.
+    if (
+        config.requested_provider != SEARCH_FALLBACK_PROVIDER
+        or config.provider_configured
+        or config.search_engine
+    ):
+        return "configured"
+    return "available"
+
+
+def search_allowed() -> bool:
+    """Recheck the account and policy at dispatch, including replays and previews."""
+    return get_session().web_search_enabled() and search_policy() == "available"
 
 
 def active_account_id() -> str | None:

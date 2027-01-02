@@ -260,7 +260,7 @@ def test_archive_suspends_reviews_and_preserves_explicit_pause(client, tmp_path)
     store.save(progress)
     original = store.load(path_id)
 
-    def check(archived, paused):
+    def check(archived, paused, *, resume_archived=False):
         # Reload through each consumer, including a fresh store after every change.
         fresh = LearningStore(root=tmp_path)
         loaded = fresh.load(path_id)
@@ -277,7 +277,8 @@ def test_archive_suspends_reviews_and_preserves_explicit_pause(client, tmp_path)
         assert row["metadata"]["status"] == ("archived" if archived else "active")
         assert row["metadata"]["folder_id"] == folder.folder_id
         assert row["map"]["complete"]
-        suspended = archived or paused
+        assert loaded.reviews_paused is paused
+        suspended = (not resume_archived) if archived else paused
         assert row["review_settings"]["paused"] is suspended
         expected = 0 if suspended else 3
         assert row["map"]["due_reviews"] == len(row["reviews"]) == expected
@@ -305,6 +306,14 @@ def test_archive_suspends_reviews_and_preserves_explicit_pause(client, tmp_path)
         # Repeating the same request should not create a new revision.
         repeated = client.put(f"{url}/{setting}", json=body)
         assert repeated.json()["path_revision"] == result.json()["path_revision"]
+        if archived:
+            for resume in (True, False, True):
+                response = client.put(f"{url}/review-settings", json={"paused": not resume})
+                assert response.status_code == 200
+                check(True, paused, resume_archived=resume)
+            # Retried archive must not reset a subsequent explicit resume.
+            client.put(f"{url}/archive", json={"archived": True})
+            check(True, paused, resume_archived=True)
 
 
 def test_archive_and_pause_require_an_existing_path_and_boolean_values(client):

@@ -672,6 +672,8 @@ class ResolvedSearchConfig:
     # Engine the active profile pins, consumed by providers whose API has one
     # (Zhipu). ``None`` lets each provider use its own default.
     search_engine: str | None = None
+    # An explicitly chosen DuckDuckGo profile differs from the implicit fallback.
+    provider_configured: bool = False
     unsupported_provider: bool = False
     deprecated_provider: bool = False
     missing_credentials: bool = False
@@ -1676,6 +1678,7 @@ def resolve_search_runtime_config(
         max_results=max_results,
         proxy=proxy,
         search_engine=_resolve_search_engine(loaded),
+        provider_configured=bool(_as_str(profile.get("provider"))),
         unsupported_provider=False,
         deprecated_provider=False,
         missing_credentials=bool(missing) and not spec.soft_fallback,

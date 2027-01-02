@@ -96,6 +96,8 @@ The **Models & services** group covers every model provider and media capability
 
 Use **Test** before **Apply**—a green test confirms the profile can complete a minimal call, not that the model fits every capability.
 
+To enable the preview, start the single-user Desktop app with `DEEPTUTOR_CHATGPT_PLAN_ENABLED=1`. Connecting a ChatGPT Plan account and granting usage leave the current model unchanged. Select the model separately. In **Search**, enable plan search for that account and enable the Web Search tool to test citations. An explicit search engine or disabled search takes precedence. In that case plan chats stay text-only and no query is forwarded to another engine. Other models keep their search configuration.
+
 ### Model configuration
 
 **Settings → Model configuration** (`/settings/model-config`) absorbs the former Task models and Capabilities views. Changes take effect on the next request after you **Apply**, with no restart required:

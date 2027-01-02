@@ -781,7 +781,9 @@ async def test_plan_web_search_sends_only_native_tool_and_filters_citations(
     monkeypatch.setattr(
         config,
         "resolve_search_runtime_config",
-        lambda: SimpleNamespace(requested_provider="duckduckgo"),
+        lambda: SimpleNamespace(
+            requested_provider="duckduckgo", provider_configured=False, search_engine=None
+        ),
     )
     monkeypatch.setattr(
         search,
@@ -845,6 +847,7 @@ def test_search_routes_require_desktop_origin(monkeypatch):
         (False, True, "duckduckgo", False),
         (True, False, "duckduckgo", False),
         (True, True, "none", False),
+        (True, True, "brave", False),
     ],
 )
 async def test_plan_search_chat_pipeline_only_exposes_opted_in_search(
@@ -864,7 +867,11 @@ async def test_plan_search_chat_pipeline_only_exposes_opted_in_search(
         chatgpt_plan, "get_session", lambda: SimpleNamespace(web_search_enabled=lambda: opted_in)
     )
     monkeypatch.setattr(
-        config, "resolve_search_runtime_config", lambda: SimpleNamespace(requested_provider=engine)
+        config,
+        "resolve_search_runtime_config",
+        lambda: SimpleNamespace(
+            requested_provider=engine, provider_configured=False, search_engine=None
+        ),
     )
     monkeypatch.setattr(search, "_get_web_search_config", lambda: {"enabled": True})
     captured = []
@@ -1170,3 +1177,34 @@ async def test_rejected_refresh_remains_revocable(tmp_path, monkeypatch):
     monkeypatch.setattr(session, "_revoke", revoke)
     assert await session.disconnect()
     revoke.assert_awaited_once_with("rotated", "fixture", token_type_hint="refresh_token")
+
+
+@pytest.mark.parametrize(
+    "provider,engine,policy",
+    [
+        (None, None, "available"),
+        ("duckduckgo", None, "configured"),
+        ("brave", None, "configured"),
+        (None, "pinned", "configured"),
+        ("none", None, "disabled"),
+    ],
+)
+def test_plan_search_policy_preserves_user_engine(monkeypatch, provider, engine, policy):
+    from deeptutor.services import config, search
+    from deeptutor.services.settings import interface_settings
+
+    catalog = {
+        "services": {
+            "search": {
+                "active_profile_id": "chosen",
+                "profiles": [{"id": "chosen", "provider": provider, "search_engine": engine}],
+            }
+        }
+    }
+    resolved = config.resolve_search_runtime_config(catalog=catalog)
+    monkeypatch.setattr(config, "resolve_search_runtime_config", lambda: resolved)
+    monkeypatch.setattr(interface_settings, "get_enabled_optional_tools", lambda: ["web_search"])
+    monkeypatch.setattr(search, "_get_web_search_config", lambda: {"enabled": True})
+    assert chatgpt_plan.search_policy() == policy
+    monkeypatch.setattr(interface_settings, "get_enabled_optional_tools", lambda: [])
+    assert chatgpt_plan.search_policy() == "disabled"

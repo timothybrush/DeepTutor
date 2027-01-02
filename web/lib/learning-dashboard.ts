@@ -1,3 +1,4 @@
+import { reviewsEnabled } from '@/lib/mastery-collection'
 import { scopedUrl } from '@/lib/workspace-scope'
 import type { Book } from '@/lib/book-types'
 import type { MasteryTopic } from '@/lib/learning-api'
@@ -406,7 +407,7 @@ export function learningSurfaceStats(
 export function learningTodos(sources: LearningSources) {
   return {
     reviews: sources.mastery.filter(
-      topic => topic.metadata.status === 'active' && topic.reviews.some(review => review.due)
+      topic => reviewsEnabled(topic) && topic.reviews.some(review => review.due)
     ),
     books: sources.books
       .filter(book => book.status === 'paused' || book.status === 'compiling')

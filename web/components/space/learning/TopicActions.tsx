@@ -22,7 +22,7 @@ export function TopicActions({
   const [error, setError] = useState('')
   const rootRef = useMenuPopover<HTMLDivElement>(open, setOpen)
   const archived = topic.metadata.status === 'archived'
-  const paused = topic.review_settings?.paused ?? false
+  const paused = topic.review_settings?.paused ?? archived
   const ArchiveIcon = archived ? ArchiveRestore : Archive
   const ReviewIcon = paused ? Play : Pause
   const label = t('Topic actions: {{name}}', { name })
@@ -73,10 +73,10 @@ export function TopicActions({
               )}
             </span>
           </button>
-          {!archived && <button type="button" role="menuitem" disabled={saving} className={item} onClick={() => void save('reviews')}>
+          <button type="button" role="menuitem" disabled={saving} className={item} onClick={() => void save('reviews')}>
             <ReviewIcon size={14} className="shrink-0" />
             {paused ? t('Resume reviews') : t('Pause reviews')}
-          </button>}
+          </button>
           {error && <p role="alert" className="break-words px-2 py-1 text-red-600">{error}</p>}
         </div>
       )}

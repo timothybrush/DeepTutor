@@ -7,6 +7,11 @@ export type CollectionTopic = MasteryTopic & {
   review_settings?: { paused?: boolean }
 }
 
+// Older archived snapshots have no review preference. Keep them quiet.
+export function reviewsEnabled(topic: CollectionTopic) {
+  return !(topic.review_settings?.paused ?? (topic.metadata.status === 'archived'))
+}
+
 export function memberships(topic: CollectionTopic) {
   if (topic.folders) return topic.folders
   const id = topic.metadata.folder_id
@@ -41,13 +46,13 @@ export function collectionOverview(topics: CollectionTopic[], workspaceId: strin
   const folders = new Map<string, CollectionSummary>()
   const paths = new Set<string>()
   for (const topic of topics) {
-    if (topic.metadata.status === 'archived') continue
+    if (topic.metadata.status === 'archived' && !reviewsEnabled(topic)) continue
     if ((topic.content_workspace_id ?? '') !== workspaceId || paths.has(topic.path_id)) continue
     paths.add(topic.path_id)
     // The scheduler owns eligibility and due dates. Knowledge point IDs
     // only identify an item within their path, never across different paths.
     const points = new Set<string>()
-    const due = topic.review_settings?.paused ? [] : topic.reviews.filter(review => {
+    const due = !reviewsEnabled(topic) ? [] : topic.reviews.filter(review => {
       if (!review.due || points.has(review.knowledge_point_id)) return false
       points.add(review.knowledge_point_id)
       return true

@@ -42,6 +42,16 @@ After connecting a service, open **Settings → Workspace** and include it in th
 
 This lets one account connect a reference service once and make it available in both a literature workspace and a thesis workspace, while keeping it out of an unrelated course. Files and learning materials remain workspace resources; the service's authorization remains account-level.
 
+## Use notes in a quiz
+
+For **Quiz** (`deep_question`), an administrator can set the backend process variable `DEEPTUTOR_QUIZ_MCP_READERS` to a comma-separated list of exact registered tool names, for example `mcp_obsidian_read_note,mcp_obsidian_search`. Use the names from your own server. Restart the backend with this variable set. Choose a model that supports native tool calls and select the connected service in the workspace.
+
+Quiz requires the server's `readOnlyHint` and the user's grant as well as the administrator's list. The default list is empty. A quiz can make up to six MCP calls in total. Ask it to read a specific note before generating questions. If the server cannot reach the note, check the connection and the tool grants before relying on the questions.
+
+## Share with a local MCP client
+
+A local client that supports stdio can start `deeptutor mcp serve --workspace general --kb Biology` with `DEEPTUTOR_HOME` set to your existing local installation. Replace the example knowledge base with its exact name. The client can read explicitly shared resources. This command does not open a network listener or grant access to a shared deployment.
+
 ## Maintain and troubleshoot
 
 Check **Installed** for connection state before debugging a chat prompt. Reconnect **needs auth** services, correct an endpoint or API-key configuration at its source, and test again. If tools are connected but absent from a turn, check the workspace selection and per-user grants before reconnecting repeatedly.

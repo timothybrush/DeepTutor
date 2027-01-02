@@ -938,12 +938,20 @@ class LearningProgress(BaseModel):
     review_strategy: ReviewStrategyBinding | None = None
     # Pause the automatic queue without changing the schedule or mastery evidence.
     reviews_paused: bool = False
+    # Opt in for this archive period only. Restore preserves the active preference.
+    review_while_archived: bool = False
     # Derived from topic metadata on read. Archiving never edits an explicit pause.
     topic_archived: bool = Field(default=False, exclude=True)
 
     @property
     def reviews_suspended(self) -> bool:
-        return self.topic_archived or self.reviews_paused
+        return not self.review_while_archived if self.topic_archived else self.reviews_paused
+
+    def set_reviews_paused(self, paused: bool) -> None:
+        if self.topic_archived:
+            self.review_while_archived = not paused
+        else:
+            self.reviews_paused = paused
 
     repetition_states: dict[str, RepetitionState] = Field(default_factory=dict)
     review_queue: list[ReviewTask] = Field(default_factory=list)

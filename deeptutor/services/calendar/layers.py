@@ -53,7 +53,9 @@ def read_layers(workspace_id, start, end, tzid):
 
         learning = LearningStore()
         scheduler = SpacedRepetitionScheduler()
-        for progress, _topic, _count, _interaction in learning.list_topic_snapshots():
+        for progress, _topic, _count, _interaction in learning.list_topic_snapshots(status=None):
+            if progress.reviews_suspended:
+                continue
             counts = {}
             progress.review_queue = scheduler.build_review_queue(progress)
             for task in reviewable_tasks(progress):

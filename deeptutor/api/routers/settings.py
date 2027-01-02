@@ -1219,13 +1219,22 @@ def _require_desktop_plan(request: Request) -> None:
         raise HTTPException(status_code=403, detail="desktop_required")
 
 
+def _plan_status() -> dict[str, Any]:
+    from deeptutor.services.chatgpt_plan import get_session, search_policy
+
+    status = get_session().status()
+    if status["sharing"]:
+        status["search_policy"] = search_policy()
+    return status
+
+
 @router.get("/providers/chatgpt-plan/status")
 async def chatgpt_plan_status(request: Request) -> dict[str, Any]:
-    from deeptutor.services.chatgpt_plan import PlanError, get_session
+    from deeptutor.services.chatgpt_plan import PlanError
 
     _require_desktop_plan(request)
     try:
-        return get_session().status()
+        return _plan_status()
     except PlanError as exc:
         raise HTTPException(status_code=503, detail=exc.code) from None
 
@@ -1260,7 +1269,7 @@ async def chatgpt_plan_web_search(
     try:
         session = get_session()
         await session.set_web_search(payload.account_id, payload.enabled)
-        return session.status()
+        return _plan_status()
     except PlanError as exc:
         raise HTTPException(status_code=400, detail=exc.code) from None
     except (OSError, ValueError):

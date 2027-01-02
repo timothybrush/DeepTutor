@@ -17,6 +17,7 @@ const account = {
   pending: false,
   active_account_id: 'fixture',
   web_search_enabled: false,
+  search_policy: 'available',
 }
 beforeEach(() => mock.request.mockReset())
 it('only enables and tests native search on an explicit account-scoped action', async () => {
@@ -64,4 +65,16 @@ it('disconnects a saved registration without switching the active account', asyn
   const row = (await screen.findByText('Personal')).closest('li')!
   fireEvent.click(within(row).getByRole('button', { name: 'Disconnect account' }))
   await waitFor(() => expect(mock.request).toHaveBeenNthCalledWith(2, 'disconnect', 'POST', undefined, { account_id: 'other' }))
+})
+
+it('hides native previews when the saved search profile takes precedence', async () => {
+  mock.request.mockResolvedValueOnce({ ...account, web_search_enabled: true })
+    .mockResolvedValueOnce({ ...account, web_search_enabled: true, search_policy: 'configured' })
+  const { rerender } = render(<ChatGPTPlanSearchCard />)
+  expect(await screen.findByRole('status')).toHaveTextContent('Web Search · ChatGPT Plan')
+  expect(screen.getByRole('textbox')).toBeInTheDocument()
+  rerender(<ChatGPTPlanSearchCard searchConfig={{ active_profile_id: 'explicit', profiles: [] }} />)
+  await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Disabled'))
+  expect(screen.queryByRole('textbox')).toBeNull()
+  expect(screen.getByRole('checkbox')).not.toBeDisabled()
 })

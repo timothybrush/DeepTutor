@@ -270,3 +270,29 @@ def test_explicit_product_ends_a_function_argument() -> None:
         r"\frac{d}{dx}(\sin x e^x) = \cos x e^x + \sin x e^x",
     ):
         assert _evaluate_markdown_verdict(f"${tex}$")[0] == "valid", tex
+
+
+def test_named_derivative_and_evaluation_keep_the_answer_text():
+    wrong = r"""求 $f(x)=x^2\sin x$ 的导数，由乘积法则：
+$$f'(x) = 2x\cos x$$
+代入 $x=\pi$：
+$$f'(\pi) = 2\pi\cos\pi = -2\pi$$"""
+    verdict, items = _evaluate_markdown_verdict(wrong)
+    assert verdict == "invalid"
+    assert [i["verdict"] for i in items] == ["invalid", "invalid", "valid"]
+    assert items[0]["tex"] == r"f'(x) = 2x\cos x"
+    correct = r"$f(x)=x^2\sin x$ $$f'(x)=2x\sin x+x^2\cos x$$ $f'(\pi)=-\pi^2$"
+    assert _evaluate_markdown_verdict(correct)[0] == "valid"
+
+
+def test_derivative_requires_unambiguous_prior_definition():
+    for text in (
+        "$f'(x)=2x$",
+        "$f'(x)=2x$ $f(x)=x^2$",
+        "$f(x)=x^2$ $f(x)=x^3$ $f'(x)=2x$",
+        "$f(x)=x^2$ $f'(y)=2y$",
+        "$f(x)=x+y$ $f'(x)=1$",
+        "$f(x)=1/x$ $f'(0)=0$",
+        "$f(x)=x^2$ $f'(x)=2y$",
+    ):
+        assert _evaluate_markdown_verdict(text)[0] == "undecidable", text

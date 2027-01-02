@@ -8,6 +8,8 @@ from typing import Any
 
 from .models import RelationClaim, Verdict, VerifyItem
 
+_CacheKey = tuple[str, str, str, bool, bool, tuple[str, str, str] | None]
+
 
 class VerificationCache:
     """Thread-safe bounded LRU cache keyed by normalized relation components."""
@@ -15,18 +17,19 @@ class VerificationCache:
     def __init__(self, max_entries: int = 1024) -> None:
         self._max_entries = max(16, int(max_entries))
         self._lock = threading.Lock()
-        self._entries: OrderedDict[
-            tuple[str, str, str, bool, bool], tuple[Verdict, dict[str, Any] | None, str | None]
-        ] = OrderedDict()
+        self._entries: OrderedDict[_CacheKey, tuple[Verdict, dict[str, Any] | None, str | None]] = (
+            OrderedDict()
+        )
 
     @staticmethod
-    def _key_for(claim: RelationClaim) -> tuple[str, str, str, bool, bool]:
+    def _key_for(claim: RelationClaim) -> _CacheKey:
         return (
             claim.lhs_tex.strip(),
             claim.op,
             claim.rhs_tex.strip(),
             bool(claim.has_condition_context),
             claim.is_continuation,
+            claim.derivative_of,
         )
 
     def get(self, formula_key: str, claim: RelationClaim) -> VerifyItem | None:

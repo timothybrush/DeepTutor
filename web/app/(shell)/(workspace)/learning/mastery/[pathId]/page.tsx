@@ -854,7 +854,7 @@ export default function MasteryTopicPage() {
                 retentionError={retentionError}
                 onRetentionChange={(value) => void handleReviewSettings({ desired_retention: value })}
                 paused={topic.review_settings?.paused}
-                onPauseChange={topic.metadata.status === "archived" ? undefined : (paused) => void handleReviewSettings({ paused })}
+                onPauseChange={(paused) => void handleReviewSettings({ paused })}
                 strategies={strategies}
                 selectedStrategyId={
                   topic.review_settings?.strategy?.template_id ?? ""

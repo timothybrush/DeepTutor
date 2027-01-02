@@ -24,7 +24,7 @@ export function MarkPalette({
   annotation: AnnotationItem
   busy: boolean
   onRecolour: (annotation: AnnotationItem, color: string) => void
-  onChangeKind: (annotation: AnnotationItem, kind: AnnotationItem['kind']) => void
+  onChangeKind?: (annotation: AnnotationItem, kind: AnnotationItem['kind']) => void
 }) {
   const { t } = useTranslation()
   const isUnderline = annotation.kind === 'underline'
@@ -52,7 +52,7 @@ export function MarkPalette({
           style={{ background: ANNOTATION_SWATCH[swatch] }}
         />
       ))}
-      {annotation.kind !== 'citation' && (
+      {onChangeKind && annotation.kind !== 'citation' && (
         <>
           <span className="mx-0.5 h-3 w-px bg-[var(--border)]" aria-hidden />
           <button
