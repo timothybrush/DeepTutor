@@ -58,7 +58,7 @@
       "sha256": "0bfd755f683d67da9599096b6340068c01bc41a1ab60c252f8045a940e0e4b13"
     },
     "mastery_path.py": {
-      "sha256": "f39eb294027ac71d821a43dc21cf1b4d08719b4d417e18bb89f63bd283769555"
+      "sha256": "ec31a2f203e68f8071aa2632272137c6df430b11216977b67fabba7c53ac2072"
     },
     "math_verify.py": {
       "sha256": "a8cb48d60cbe2d2f8926ff432c9f7788268b68cd7cf4c199b0ac113978a505a6"
@@ -118,7 +118,7 @@
       "sha256": "43781fd3e48602a4fe7ff41057ce06a595d74ad4a073f4df59bbacbbce3ebaee"
     },
     "settings.py": {
-      "sha256": "1a5e627a7f7c3d324fa891f3cd1ecb04476e0b704c00fc6cae00887dfecc5081"
+      "sha256": "65957f9a791c32cec7c792ced15fd55e75c9d6a4457c2ffbe42777dee02bf4fe"
     },
     "skills.py": {
       "sha256": "e77c9a0b48f83db2f0003ca45b4651ddb5a4a24f70f5d7aadefa828ea99559eb"
