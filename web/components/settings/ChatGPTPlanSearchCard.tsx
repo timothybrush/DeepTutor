@@ -3,9 +3,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CHATGPT_PLAN_LABEL, requestChatGPTPlan, type PlanStatus } from '@/lib/chatgpt-plan'
+import type { CatalogService } from '@/lib/model-catalog-types'
 import { subPanelClass } from './shared'
 
-export function ChatGPTPlanSearchCard() {
+export function ChatGPTPlanSearchCard({ searchConfig }: { searchConfig?: CatalogService }) {
   const { t } = useTranslation()
   const [status, setStatus] = useState<PlanStatus>()
   const [busy, setBusy] = useState(false)
@@ -41,10 +42,12 @@ export function ChatGPTPlanSearchCard() {
       window.removeEventListener('focus', refresh)
       window.removeEventListener('deeptutor:runtime-recovered', refresh)
     }
-  }, [])
+  }, [searchConfig])
   if (!status?.connected || !status.sharing || status.pending || !status.active_account_id)
     return null
   const accountId = status.active_account_id
+  const available = status.search_policy === 'available'
+  const active = available && status.web_search_enabled
   const sources = previewResult?.accountId === accountId ? previewResult.citations : []
   const update = async (enabled: boolean) => {
     setBusy(true)
@@ -108,7 +111,7 @@ export function ChatGPTPlanSearchCard() {
         <input
           type="checkbox"
           checked={Boolean(status.web_search_enabled)}
-          disabled={busy || testing}
+          disabled={busy || testing || (!available && !status.web_search_enabled)}
           onChange={event => void update(event.target.checked)}
         />
         {t('Use ChatGPT Plan for web search in ChatGPT Plan chats')}
@@ -118,7 +121,11 @@ export function ChatGPTPlanSearchCard() {
           'Web search requires an enabled Web Search tool and an eligible account and model. Search uses your ChatGPT plan; other models keep their configured search engine. Turning this off keeps ChatGPT Plan chats text-only.'
         )}
       </p>
-      {status.web_search_enabled && (
+      <p role="status" className="text-xs text-[var(--muted-foreground)]">
+        {t('Web Search')} · {active ? CHATGPT_PLAN_LABEL : t('Disabled')}
+        {status.search_policy === 'configured' && <> · {t('settings.serviceConfig.defaultSearch')} {t('Enabled')}</>}
+      </p>
+      {active && (
         <div className="space-y-2 border-t border-[var(--border)] pt-3">
           <div className="flex flex-wrap gap-2">
             <input

@@ -9,7 +9,7 @@ import { useSettings } from '@/features/settings/store/SettingsStore'
 import { CHATGPT_PLAN_PROVIDER } from '@/lib/chatgpt-plan'
 export default function SearchSettingsPage() {
   const { t } = useTranslation()
-  const { providers, catalogEditable } = useSettings()
+  const { providers, catalogEditable, catalog } = useSettings()
   return (
     <div>
       <SettingsPageHeader
@@ -19,7 +19,7 @@ export default function SearchSettingsPage() {
       <ModelSectionGuideBanner kind="search" />
       {catalogEditable &&
         providers.llm?.some(provider => provider.value === CHATGPT_PLAN_PROVIDER) && (
-          <ChatGPTPlanSearchCard />
+          <ChatGPTPlanSearchCard searchConfig={catalog?.services.search} />
         )}
       <ModelsWorkspace page="search" />
       <WebFetchBackendCard />
