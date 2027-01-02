@@ -230,6 +230,7 @@ function ReasoningFlyout({
   }
 
   const options = control.options;
+  const configured = effectiveReasoningEffort(option, option.reasoning_effort);
   if (!options.some((item) => item.value)) return null;
   const selected = isSelectedModel
     ? (effectiveReasoningEffort(option, currentEffort) ?? "")
@@ -273,6 +274,7 @@ function ReasoningFlyout({
                 }`}
               >
                 {t(item.label)}
+                {configured === item.value && ` · ${t("Model default")}`}
               </span>
               {isSelected && (
                 <Check

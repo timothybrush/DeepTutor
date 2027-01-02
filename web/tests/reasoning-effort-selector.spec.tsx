@@ -322,3 +322,20 @@ it("emits wire-valid values from the MiniMax-M3 Thinking toggle that survive pre
     unmount();
   }
 });
+
+it("distinguishes the configured model level from provider Auto, without a new wire value", () => {
+  const onChange = vi.fn();
+  const props = { value: null, onChange };
+  const model = option({ reasoning_effort: "high", supported_reasoning_efforts: ["low", "high"] });
+  const { rerender } = render(<ReasoningEffortSelector option={model} {...props} />);
+  const open = () => fireEvent.click(screen.getByRole("button", { name: "Reasoning effort" }));
+  open();
+  fireEvent.click(screen.getByRole("button", { name: "High · Model default" }));
+  expect(onChange).toHaveBeenLastCalledWith("high");
+  open();
+  fireEvent.click(screen.getByRole("button", { name: "Provider default (Auto)" }));
+  expect(onChange).toHaveBeenLastCalledWith(null);
+  rerender(<ReasoningEffortSelector option={{ ...model, enabled_reasoning_efforts: ["low"] }} {...props} />);
+  open();
+  expect(screen.queryByText(/Model default/)).toBeNull();
+});

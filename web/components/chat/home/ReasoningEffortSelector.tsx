@@ -100,6 +100,7 @@ export default function ReasoningEffortSelector({
   }
 
   const options = control.options;
+  const configured = effectiveReasoningEffort(option, option.reasoning_effort);
   if (!options.some((item) => item.value)) return null;
 
   // A stored override the selected model does not support is not a
@@ -204,6 +205,7 @@ export default function ReasoningEffortSelector({
                   }`}
                 >
                   {t(item.label)}
+                  {configured === item.value && ` · ${t("Model default")}`}
                 </span>
                 {isSelected && (
                   <Check

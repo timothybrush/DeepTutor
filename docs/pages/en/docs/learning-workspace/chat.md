@@ -18,6 +18,8 @@ Select your [workspace](/docs/learning-workspace/workspaces/) and open **Chat** 
 | **Context Budget Chip** | Live token-usage chip directly on the composer showing the exact breakdown by segment (system/prompt blocks, tool schemas, mounted context, and message history) against your global context window. |
 | **Activity panel** (top-right) | Live trace of tool calls (`Done · 21s`), cited sources, generated files, and uploads, plus an **Open** box to view a URL or local file inline. Adjacent icons save content to **Favorites** or export the thread as Markdown. |
 
+For models with reasoning levels, choose a level in the composer for this conversation. **Model default** marks the currently configured level. Selecting it saves that level in this conversation. **Auto** leaves the choice to the provider. Runtime details show the effort sent on the successful request.
+
 ### Sticky session context vs. one-turn references
 
 - **Sticky context** persists across turns in the session until you change it: selected **Mode**, workspace binding, enabled tools, **Knowledge Bases** (`rag` for LlamaIndex / GraphRAG / LightRAG / IMA / MCP, or agentic tree walking for PageIndex, Obsidian, and MarginNote 4), **Persona** (`Default`, `peer`, `research-assistant`, `teacher`, or custom presets), **Model** (switchable mid-session), and mounted Skills, MCP services, or connected Subagents (configured defaults live in **Settings → Conversation**).
@@ -74,6 +76,8 @@ Use **Ask Questions** (`ask_questions`) when your goal or study scope is still o
 1. Choose **Ask Questions** in the **Mode** menu and describe your rough topic or goal.
 2. The loop routes through `ask_user` to ask structured clarifying questions (such as your current background, target depth, or deadline) before committing to a long explanation or plan.
 3. Answer the inline prompt cards and let DeepTutor tailor the follow-up directly to your responses.
+
+With the math verification module enabled, use **Formula Verification** to check individual equations. The checker can compare a first derivative with a simple function defined earlier in the same answer, including an evaluation at an integer or pi. It records valid, invalid or undecidable results alongside the original answer. Ambiguous definitions may be undecidable. A valid step alone cannot establish a whole proof.
 
 ## 3. How the agent loop & tools work
 
