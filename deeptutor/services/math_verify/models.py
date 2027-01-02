@@ -52,6 +52,8 @@ class RelationClaim:
     precheck_undecidable: UndecidableReason | None = None
     # relation_index orders the entire span, including unrelated aligned rows.
     is_continuation: bool = False
+    # The unique earlier definition in this message, never a persisted binding.
+    derivative_of: tuple[str, str, str] | None = None  # variable, expression, argument
 
 
 @dataclass(frozen=True)

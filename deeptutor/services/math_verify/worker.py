@@ -32,6 +32,7 @@ def _handle_request(req: dict[str, Any]) -> dict[str, Any]:
         raw_tex=str(req.get("raw_tex") or ""),
         has_condition_context=bool(req.get("has_condition_context")),
         is_continuation=bool(req.get("is_continuation")),
+        derivative_of=tuple(req["derivative_of"]) if req.get("derivative_of") else None,
         precheck_undecidable=precheck,
     )
     formula_key = str(req.get("formula_key") or "")

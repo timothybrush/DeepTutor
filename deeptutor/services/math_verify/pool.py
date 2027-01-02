@@ -235,6 +235,7 @@ class MathVerifyWorkerPool:
                 "raw_tex": claim.raw_tex,
                 "has_condition_context": claim.has_condition_context,
                 "is_continuation": claim.is_continuation,
+                "derivative_of": claim.derivative_of,
                 "precheck_undecidable": None,
             }
 

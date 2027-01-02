@@ -380,6 +380,8 @@ def _is_identity_claim(claim: RelationClaim, lhs: sp.Expr, rhs: sp.Expr) -> bool
 
     if claim.has_condition_context:
         return False
+    if claim.derivative_of:
+        return True
     if not lhs.free_symbols or lhs.free_symbols != rhs.free_symbols:
         return False
     if _OPERATOR_TEX_RE.search(claim.lhs_tex) or _OPERATOR_TEX_RE.search(claim.rhs_tex):
@@ -619,6 +621,32 @@ def _verify_candidate(claim: RelationClaim, cand: ParsedCandidate) -> _Candidate
     )
 
 
+def _first_derivative(
+    cand: ParsedCandidate, definition: tuple[str, str, str]
+) -> ParsedCandidate | None:
+    """Differentiate only smooth elementary expressions in one variable inside the worker."""
+    variable, _, argument = definition
+    symbols = cand.lhs.free_symbols
+    if len(symbols) != 1 or next(iter(symbols)).name != variable:
+        return None
+    symbol = next(iter(symbols))
+    if cand.rhs.free_symbols - ({symbol} if argument == variable else set()):
+        return None
+    for node in sp.preorder_traversal(cand.lhs):
+        if node == symbol or node.is_Number or node == sp.pi:
+            continue
+        if node.func in (sp.Add, sp.Mul, sp.sin, sp.cos, sp.exp):
+            continue
+        if node.is_Pow and node.exp.is_Integer and 0 <= node.exp <= 32:
+            continue
+        return None
+    value = sp.diff(cand.lhs, symbol)
+    if argument != variable:
+        point = sp.pi if argument == r"\pi" else sp.Integer(argument)
+        value = value.subs(symbol, point)
+    return ParsedCandidate(label=cand.label, lhs=value, rhs=cand.rhs)
+
+
 def verify_relation_claim(formula_key: str, claim: RelationClaim) -> VerifyItem:
     """Verify a single ``RelationClaim`` and return its ``VerifyItem``."""
 
@@ -634,7 +662,8 @@ def verify_relation_claim(formula_key: str, claim: RelationClaim) -> VerifyItem:
             elapsed_ms=int((time.perf_counter() - t0) * 1000),
         )
 
-    outcome = parse_relation_sides(claim.lhs_tex, claim.rhs_tex)
+    lhs = claim.derivative_of[1] if claim.derivative_of else claim.lhs_tex
+    outcome = parse_relation_sides(lhs, claim.rhs_tex)
     if outcome.undecidable_reason is not None or not outcome.candidates:
         reason = outcome.undecidable_reason or UndecidableReason.PARSE_FAILED
         return VerifyItem(
@@ -648,6 +677,16 @@ def verify_relation_claim(formula_key: str, claim: RelationClaim) -> VerifyItem:
 
     results: list[_CandidateResult] = []
     for cand in outcome.candidates:
+        if claim.derivative_of:
+            derived = _first_derivative(cand, claim.derivative_of)
+            if derived is None:
+                results.append(
+                    _CandidateResult(
+                        verdict=Verdict.UNDECIDABLE, reason=UndecidableReason.UNSUPPORTED_CONSTRUCT
+                    )
+                )
+                continue
+            cand = derived
         res = _verify_candidate(claim, cand)
         # If ANY standard mathematical interpretation proves the identity, accept VALID.
         if res.verdict == Verdict.VALID:

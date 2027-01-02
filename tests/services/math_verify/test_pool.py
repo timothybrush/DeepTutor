@@ -116,3 +116,16 @@ async def test_worker_preserves_exact_values_and_equation_context() -> None:
             assert result.verdict == expected, markdown
     finally:
         await pool.shutdown()
+
+
+@pytest.mark.asyncio
+async def test_derivative_cache_includes_the_prior_definition():
+    pool = MathVerifyWorkerPool(max_workers=1)
+    try:
+        for exponent, expected in [(2, Verdict.VALID), (3, Verdict.INVALID)]:
+            formulas, _ = extract_verifiable_formulas(f"$g(t)=t^{exponent}$ $g'(2)=4$")
+            (formula,) = formulas
+            result = await pool.verify_claim(formula.formula_key, formula.claims[0], timeout_s=5)
+            assert result.verdict == expected
+    finally:
+        await pool.shutdown()
