@@ -28,7 +28,7 @@ deeptutor run <capability> "<message>" [options]
 | `-l / --language <code>` | string | `en` | 回复语言 |
 | `--config <key=value>` | 可重复 | `[]` | 单个 capability 的 config 覆盖 |
 | `--config-json <json>` | string | —— | 以 JSON 形式提供 base config；后续 `--config key=value` 会覆盖同名 key |
-| `-f / --format <value>` | string | `rich` | 仅精确 `json` 输出 NDJSON；其余走 rich |
+| `-f / --format <value>` | string | `rich` | 只接受 `rich` 和 `json`，选择 `json` 输出 NDJSON |
 
 ### 示例
 
@@ -299,14 +299,14 @@ deeptutor kb sync physics
 deeptutor skill list                              # 本地技能列表，含 hub 来源信息
 deeptutor skill search "苏格拉底" --hub eduhub --limit 10
 deeptutor skill install eduhub:socratic-tutor     # 校验 → 下载 → 注册
-deeptutor skill install socratic-tutor@1.2.0      # 裸 slug 默认 eduhub；@ 钉住版本
+deeptutor skill install socratic-tutor@1.0.1      # 裸 slug 默认 eduhub；@ 钉住版本
 deeptutor skill install clawhub:gh-release-notes  # 其他 hub 通过前缀解析
 deeptutor skill remove socratic-tutor
 ```
 
 不是 DeepTutor 用户？[EduHub](/zh-cn/eduhub/) 的每个下载包都是标准的 [Agent Skills](https://agentskills.io/specification) 文件夹，任意支持技能的 agent（Claude Code、Codex…）解压到自己的技能目录即可直接使用。
 
-Hub 引用格式为 `<hub>:<slug>[@version]`，也支持带 owner 的 `<hub>:<owner>/<slug>[@version]`。所有安装都过同一道导入门：先查 hub 的安全裁定（被标记的包除非显式传 `--allow-unverified` 否则拒装）、压缩包带 zip-slip / zip-bomb 防护解压、支持文件过文本/脚本后缀白名单（二进制永远进不了工作区）、frontmatter 会被改写成 [Agent Skills](https://agentskills.io/specification) 格式并去掉常驻注入标记 —— 下载来的包不可能把自己注入每条 system prompt。来源信息（hub、版本、裁定）记录在技能旁边的 `.hub-lock.json` 里。
+Hub 引用格式为 `<hub>:<slug>[@version]`，也支持带 owner 的 `<hub>:<owner>/<slug>[@version]`。所有安装都过同一道导入门：先查 hub 的安全裁定（被标记的包除非显式传 `--allow-unverified` 否则拒装）、压缩包带 zip-slip / zip-bomb 防护解压、检查文件数量、大小和后缀，允许无后缀文件并移除执行权限、frontmatter 会被改写成 [Agent Skills](https://agentskills.io/specification) 格式并去掉常驻注入标记 —— 下载来的包不可能把自己注入每条 system prompt。来源信息（hub、版本、裁定）记录在技能旁边的 `.hub-lock.json` 里。
 
 `install` 的 flag：`--name` 换个本地名字安装，`--force` 覆盖同名技能，`--allow-unverified` 无视可疑裁定继续装。
 

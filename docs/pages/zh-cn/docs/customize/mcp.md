@@ -50,7 +50,7 @@ MCP 服务把 DeepTutor 之外的工具带进与内置工具相同的智能体�
 
 ## 供本地 MCP 客户端读取
 
-支持 stdio 的本地客户端可以启动 `deeptutor mcp serve --workspace general --kb Biology`。把 `DEEPTUTOR_HOME` 指向已有的本地安装目录，并将示例知识库名替换为实际名称。客户端只能读取明确共享的资源。此命令不会开启网络监听，也不授予共享部署的访问权限。
+支持 stdio 的本地客户端可以启动 `deeptutor mcp serve --workspace general --kb Biology`。把 `DEEPTUTOR_HOME` 指向已有的本地安装目录，将示例替换为本地 LlamaIndex 知识库的准确名称。此命令仅供关闭认证且未连接 PocketBase 的单用户环境使用，只读且不开启网络监听。
 
 ## 维护与排错
 

@@ -29,7 +29,7 @@ In **Settings → Runtime status**, DeepTutor grades each capability as a blocke
 
 ### Ready out of the box (no setup needed)
 
-- **Search (`/settings/search`)**: The `web_search` tool is enabled by default and uses credential-free **DuckDuckGo** when no search provider is configured. Configure **Search** when you want another engine (such as Brave, Tavily, Exa, Bocha, Doubao, DeepSeek, Kimi, or self-hosted SearXNG), want to tune the web fetch backend, or want to select `none` to turn web search off. Search strictly honors your selected engine and reuses saved provider connections for vendor search endpoints; **DeepSeek V4** native web search is used only when no search profile is set or DeepSeek is selected.
+- **Search (`/settings/search`)**: The `web_search` tool is enabled by default and uses credential-free **DuckDuckGo** when no search provider is configured. Configure **Search** when you want another engine (such as Brave, Tavily, Exa, Bocha, Doubao, DeepSeek, Kimi, or self-hosted SearXNG), want to tune the web fetch backend, or want to select `none` to turn web search off. Search strictly honors your selected engine and reuses saved provider connections for vendor search endpoints; **DeepSeek V4 Pro** native web search is used only when no search profile is set or DeepSeek is selected.
 
 ### Optional (add only when you need the feature)
 
@@ -53,7 +53,7 @@ Reading an uploaded problem photo, screenshot, or PDF figure relies on your **La
 | **Local models** | Privacy-focused or offline study on a computer with enough RAM or GPU | Free, no API key required; speed and quality depend on your hardware | **Ollama**, **LM Studio**, **llama.cpp**, **Lemonade**, **vLLM** |
 
 :::caution[A chat web subscription is not the same as API credit]
-Paid web chat plans (such as ChatGPT Plus or standard consumer web memberships) do not automatically include API console credits. For API-key providers, create your key in the vendor's **API developer console** and verify available balance. If you want to reuse a ChatGPT plan directly, choose **OpenAI Codex** (account sign-in) instead of **OpenAI** (API key).
+A ChatGPT subscription does not include API credits. For API keys, check the balance in the provider’s **API developer console**. For account sign-in, choose **OpenAI Codex**. The separate **ChatGPT Plan** preview requires local single-user Desktop on macOS or Windows with `DEEPTUTOR_CHATGPT_PLAN_ENABLED=1` and an available OS credential store.
 :::
 
 ### Signing in with OpenAI Codex

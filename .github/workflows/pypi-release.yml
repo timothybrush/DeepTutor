@@ -181,11 +181,38 @@ jobs:
               raise SystemExit(f"Missing expected distributions: {missing}")
           PY
 
+      # A new distribution needs its own PyPI trusted publisher. Check it
+      # before uploading existing projects, and publish the core last so
+      # its [full] extra never points at an incomplete set of wheels.
+      - name: Stage wheels in publication order
+        if: ${{ !inputs.bootstrap }}
+        run: |
+          set -euo pipefail
+          mkdir -p dist/first dist/core
+          mv dist/deeptutor/deeptutor_math_verify-*.whl dist/first/
+          mv dist/deeptutor/deeptutor-*.whl dist/core/
+
+      - name: Publish math verification to PyPI
+        if: ${{ !inputs.bootstrap }}
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: dist/first/
+          print-hash: true
+          skip-existing: ${{ inputs.resume || false }}
+
       - name: Publish module distributions to PyPI
         if: ${{ !inputs.bootstrap }}
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
           packages-dir: dist/deeptutor/
+          print-hash: true
+          skip-existing: ${{ inputs.resume || false }}
+
+      - name: Publish core to PyPI
+        if: ${{ !inputs.bootstrap }}
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: dist/core/
           print-hash: true
           skip-existing: ${{ inputs.resume || false }}
 
@@ -207,7 +234,9 @@ jobs:
           # PyPI permits one pending project per publisher configuration.
           # Each new Twine process exchanges a fresh OIDC token, converting
           # the next pending publisher without needing a long-lived API key.
-          files = sorted(str(path) for path in Path("dist/deeptutor").glob("*"))
+          wheels = sorted(Path("dist/deeptutor").glob("*.whl"))
+          files = [str(path) for path in wheels if not path.name.startswith("deeptutor-")]
+          files.extend(str(path) for path in wheels if path.name.startswith("deeptutor-"))
           deadline = time.monotonic() + 1800
           while True:
               result = subprocess.run(

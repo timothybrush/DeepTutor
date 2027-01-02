@@ -17,7 +17,7 @@ quadrant: reference
 | **源码** | 运行当前 `dev` 分支、二次开发与前端热重载 | [从源码运行](/zh-cn/docs/self-hosting/source/) |
 | **纯 CLI** | 无头服务器或供外部 Agent 调度，不启动 Web 前端 | [纯 CLI 安装](/zh-cn/docs/self-hosting/cli-only/) |
 | **多用户部署** | 面向团队或课堂，启用账号认证、角色与策略 | [多用户部署](/zh-cn/docs/self-hosting/multi-user/) |
-| **桌面端** | 个人电脑双击即用，自带 Python 与 Node 运行时 | [桌面端快速入门](/zh-cn/docs/get-started/desktop/) |
+| **桌面端** | 在本机运行，或连接可信的 HTTPS 服务器 | [桌面端快速入门](/zh-cn/docs/get-started/desktop/) |
 
 ## 应用读取的设置 JSON 文件
 
@@ -26,7 +26,7 @@ DeepTutor 从运行目录内的 `data/user/settings/*.json` 读取配置（项�
 | 文件 | 内容 |
 | --- | --- |
 | `interface.json` | 个人界面偏好，包括界面语言、回复语言和主题。 |
-| `system.json` | 服务端口及服务端 API 基址。`next_public_api_base` 是前端服务器访问后端的内网地址；开启认证后 `cors_origins` 列出允许调用 API 的页面来源。 |
+| `system.json` | 服务端口及服务端 API 基址。`next_public_api_base` 是前端服务器访问后端的内网地址；无论是否开启认证，`cors_origins` 都列出可跨域访问 API 的前端来源。 |
 | `document_parsing.json` | 文档解析引擎选择。 |
 | `model_catalog.json` | 模型提供方配置与已选模型。 |
 | `auth.json` | 多用户认证（`enabled`、`token_expire_hours`、`cookie_secure`，详见[多用户部署](/zh-cn/docs/self-hosting/multi-user/)）。 |

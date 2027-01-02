@@ -29,7 +29,7 @@ quadrant: explanation
 
 ### 开箱即用（不配也能用）
 
-- **搜索（`/settings/search`）**：联网搜索工具 `web_search` 默认启用，未配置搜索提供方时会自动使用免密钥的 **DuckDuckGo**。只有当你需要更高搜索质量、国内直连（如 DeepSeek、Kimi、豆包、博查、智谱、百度千帆、腾讯云、阿里云 IQS）、调整网页抓取后端或想显式关闭联网搜索（选择 `none`）时，才需要进入 **搜索** 页面修改。搜索严格遵循你选定的引擎，并自动复用已保存的供应商连接来解析厂商搜索端点；**DeepSeek V4** 原生联网搜索仅在未单独配置搜索或显式选择 DeepSeek 时启用。
+- **搜索（`/settings/search`）**：联网搜索工具 `web_search` 默认启用，未配置搜索提供方时会自动使用免密钥的 **DuckDuckGo**。只有当你需要更高搜索质量、国内直连（如 DeepSeek、Kimi、豆包、博查、智谱、百度千帆、腾讯云、阿里云 IQS）、调整网页抓取后端或想显式关闭联网搜索（选择 `none`）时，才需要进入 **搜索** 页面修改。搜索严格遵循你选定的引擎，并自动复用已保存的供应商连接来解析厂商搜索端点；**DeepSeek V4 Pro** 原生联网搜索仅在未单独配置搜索或显式选择 DeepSeek 时启用。
 
 ### 按需选配（以后用到对应功能再配）
 
@@ -53,7 +53,7 @@ quadrant: explanation
 | **本地运行模型** | 注重隐私、想离线免费使用、且电脑内存或显卡充足的用户 | 免费，无需 API Key；速度与效果取决于本机硬件 | **Ollama**、**LM Studio**、**llama.cpp**、**Lemonade**、**vLLM** |
 
 :::caution[网页聊天会员 ≠ API 额度]
-你在 OpenAI、DeepSeek、Claude 等官网购买的网页版会员（例如 ChatGPT Plus），通常**不包含** API 开放平台的调用额度。使用 API Key 方式时，需要到厂商的 **API 开放平台 / 开发者控制台** 创建密钥并检查余额。如果你想直接复用 ChatGPT 订阅权限，请在快速配置中选择 **OpenAI Codex**（账号登录），而不是 **OpenAI**（API Key）。
+ChatGPT 等网页会员通常**不包含** API 额度。使用 API Key 时，请在厂商的 **API 开发者控制台**创建密钥并检查余额。账号登录可选 **OpenAI Codex**。独立的 **ChatGPT 套餐**预览需要 macOS 或 Windows 本机单用户桌面版、可用的系统凭据存储，并设置 `DEEPTUTOR_CHATGPT_PLAN_ENABLED=1`。
 :::
 
 ### OpenAI Codex 订阅登录说明

@@ -153,7 +153,8 @@ PNG 和 JPEG 原图分别发给配置的图片描述模型和向量服务。查�
 | Parallel | `parallel` | API key | 附较长的网页摘录 |
 | Valyu | `valyu` | API key | 附带网页正文 |
 | Kagi | `kagi` | API key | 返回搜索结果 |
-| TinyFish | API key | 带摘要的排序结果（默认美国/英文） |
+| Bowmark | `bowmark` | API key | 实时网页搜索结果 |
+| TinyFish | `tinyfish` | API key | 带摘要的排序结果（默认美国/英文） |
 | You.com | `you` | API key | 搜索结果，附相关段落 |
 | Firecrawl | `firecrawl` | API key | 可附带整页抽取 |
 | Olostep | `olostep` | API key | 带描述的排序链接 |
@@ -187,7 +188,7 @@ Provider: Brave
 API key: your-api-key
 ```
 
-`web_search` 工具默认启用。没有配置 search profile 时，它使用无需凭据的 DuckDuckGo；需要其他引擎时添加 profile，或选择 `none` 显式关闭。搜索严格遵循所选引擎，并自动从已保存的对话连接解析厂商搜索端点；DeepSeek V4 对话模型只有在未配置 search profile 或搜索提供方选了 DeepSeek 时，才使用模型自带的原生联网搜索。旧的 `baidu`、`openrouter` 值仍只是弃用的兼容选项。
+`web_search` 工具默认启用。没有配置 search profile 时，它使用无需凭据的 DuckDuckGo；需要其他引擎时添加 profile，或选择 `none` 显式关闭。搜索严格遵循所选引擎，并自动从已保存的对话连接解析厂商搜索端点；DeepSeek V4 Pro 对话模型只有在未配置 search profile 或搜索提供方选了 DeepSeek 时，才使用模型自带的原生联网搜索。旧的 `baidu`、`openrouter` 值仍只是弃用的兼容选项。
 
 每次搜索的结果数统一在 **设置 → 模型配置**（`/settings/model-config`）中设置。有些供应商只接受固定的数量，DeepTutor 会请求更大的一档，再去掉多出的结果。
 

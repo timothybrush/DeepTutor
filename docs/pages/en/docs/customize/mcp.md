@@ -50,7 +50,7 @@ Quiz requires the server's `readOnlyHint` and the user's grant as well as the ad
 
 ## Share with a local MCP client
 
-A local client that supports stdio can start `deeptutor mcp serve --workspace general --kb Biology` with `DEEPTUTOR_HOME` set to your existing local installation. Replace the example knowledge base with its exact name. The client can read explicitly shared resources. This command does not open a network listener or grant access to a shared deployment.
+A local client that supports stdio can start `deeptutor mcp serve --workspace general --kb Biology` with `DEEPTUTOR_HOME` set to your existing local installation. Use the exact name of a local LlamaIndex knowledge base. This read-only command requires single-user mode with authentication off and no PocketBase connection. It opens no network listener.
 
 ## Maintain and troubleshoot
 

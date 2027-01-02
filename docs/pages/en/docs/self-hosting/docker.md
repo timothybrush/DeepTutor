@@ -15,7 +15,7 @@ docker run --rm --name deeptutor \
   ghcr.io/hkuds/deeptutor:latest
 ```
 
-> **Only `3782` needs to be published.** The browser talks exclusively to the frontend origin; the Next.js middleware (`web/proxy.ts`) forwards every `/api/*` and `/ws/*` request to the FastAPI backend **inside the container**, so you do not need to expose `8001` for the UI to work (publish `-p 127.0.0.1:8001:8001` only if you want direct `curl` or script access to the API).
+> **Only `3782` needs to be published.** The browser talks exclusively to the frontend origin. Next.js forwards each `/api/*` and `/ws/*` request to the FastAPI backend **inside the container**, so you do not need to expose `8001` for the UI to work (publish `-p 127.0.0.1:8001:8001` only if you want direct `curl` or script access to the API).
 
 Open <http://127.0.0.1:3782>. On first boot the container initializes `/app/data/user/settings/*.json`; configure model providers in Web Settings. Settings, API keys, logs, the default content workspace, memory, knowledge bases, and Partner workspaces (`data/partners/<id>/`) all persist in `deeptutor-data`. Declare optional extras via `DEEPTUTOR_EXTRAS` (and `DEEPTUTOR_APT_PACKAGES`) on the container rather than installing packages inside a shell.
 
@@ -60,7 +60,7 @@ The `deeptutor-data` volume keeps your settings and default content workspace ac
 ## Remote Docker / reverse proxy
 
 The browser only ever talks to the frontend origin (`:3782`); the in-container
-Next.js middleware forwards `/api/*` and `/ws/*` to the backend on
+Next.js server forwards `/api/*` and `/ws/*` to the backend on
 `localhost:8001` server-side. So for the common **single-container** case you do
 **not** need to configure an API base at all — just point your reverse proxy /
 TLS terminator at the published `:3782`:
@@ -85,9 +85,9 @@ the backend — it's read server-side by the proxy, not sent to the browser:
 `next_public_api_base_external` (and its alias `public_api_base`) are accepted as
 lower-precedence fallbacks and normalized on save.
 
-CORS only matters with auth enabled and a cross-origin frontend: `cors_origins`
-lists the frontend page origins allowed to call the backend. With auth disabled,
-DeepTutor permits normal HTTP/HTTPS browser origins by default.
+For direct cross-origin browser requests, list the exact frontend origin in
+`cors_origins` even if authentication is off. The bundled same-origin proxy
+needs no extra entry.
 
 ```json
 {

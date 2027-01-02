@@ -4,7 +4,7 @@ description: Flip on authentication and DeepTutor turns into a multi-tenant depl
 quadrant: how-to
 ---
 
-Flip on authentication and DeepTutor turns into a multi-tenant deployment with **per-user isolated workspaces** and **admin-curated resources**. The first person to register becomes the admin and configures models, API keys, and knowledge bases on behalf of everyone else. Subsequent accounts are created by the admin (invite-only), each gets their own scoped chat history / memory / notebooks / knowledge bases and private personal books. They see assigned LLMs, KBs, and skills; partners they build or receive; and admin-shared books at the granted read or edit level.
+Flip on authentication and DeepTutor turns into a multi-tenant deployment with **per-user isolated workspaces** and **admin-curated resources**. The first person to register becomes the admin and configures models, API keys, and knowledge bases on behalf of everyone else. Admins create further accounts. With local authentication, group leads can also create standard accounts for their own group. Each user gets their own scoped chat history / memory / notebooks / knowledge bases and private personal books. They see assigned LLMs, KBs, and skills; partners they build or receive; and admin-shared books at the granted read or edit level.
 
 ## Quick start (5 steps)
 
@@ -42,8 +42,8 @@ to change its indexing configuration. New operations are denied until reviewed.
 ## What the admin sees
 
 - **Full Settings page** at `/settings` — manage reusable vendor Connections and profiles for LLM, Task Models, embedding, search, TTS, STT, image, and video services. Task Models handle conversation titles, Home starting points, reading helpers, and Math Animator/Video Lesson repairs; an empty task service inherits the LLM.
-- **User management** at `/admin/users` — create Standard, Learner, or Custom accounts (or import them from a CSV), then promote, demote, or delete them, singly or in a batch. Learner creation initializes the restricted learning grant and profile; the public `/register` endpoint closes once the first admin exists, and further accounts use the admin-only API.
-- **Grant editor** — for each non-admin user, pick the LLM models, knowledge bases, skills, and partners they may use, restrict the system tools (web search, paper search, …), MCP tools, and installed CLI apps to a whitelist, and switch code execution off entirely. Tool whitelists follow the same semantics as partner configs: *Default* allows everything, *Custom* is an explicit whitelist. Grants carry **logical IDs only**; API keys never cross the grant boundary.
+- **User management** at `/admin/users` — create Standard, Learner, or Custom accounts (or import them from a CSV), then promote, demote, or delete them, singly or in a batch. Learner creation initializes the restricted learning grant and profile; the public `/register` endpoint closes once the first admin exists, and group leads can share only models, knowledge bases, and skills they already hold.
+- **Grant editor** — for each non-admin user, pick the LLM models, knowledge bases, skills, and partners they may use, restrict the system tools (web search, paper search, …), MCP tools, and installed CLI apps to a whitelist, and switch code execution off entirely. Optional built-ins default to unrestricted. Non-admins need explicit grants for each MCP tool name and CLI app ID. Grants carry **logical IDs only**; API keys never cross the grant boundary.
 - **Book access editor** — allow personal book creation, set the default for shared admin books (`none` or `read`), and override each to `none`, `read`, or collaborative `edit`. Shared deletion is never delegated; progress, bookmarks, quiz attempts, captures, and Page Chat links remain private.
 - **Hub skill installs** — `POST /api/multi-user/admin/skills/install` (admin-only) imports a skill from an external hub such as ClawHub into the admin catalog. Install ≠ assign: the skill stays invisible to other users until a grant assigns it, so the admin can vet it first. Every install is recorded in the audit trail.
 - **Audit trail** — every grant change and assigned-resource access is appended to `data/system/audit/usage.jsonl`.
@@ -53,8 +53,8 @@ to change its indexing configuration. New operations are denied until reviewed.
 - **Isolated workspace** under `data/users/<uid>/` — their own chat history (`chat_history.db`), memory, notebooks, and personal knowledge bases. Only a Docker content workspace is shared.
 - **Read-only access** to admin-assigned knowledge bases and skills, surfaced inline next to their own resources with an "Assigned by admin" badge.
 - **Scoped shared-book access** — an allowed admin book may be read-only or collaboratively editable, while its canonical content stays shared and each reader's progress, bookmarks, quiz attempts, captures, and Page Chat links stay private.
-- **Redacted Settings page** — theme, language, granted-model summaries, private **OpenAI Codex** sign-in, a Learner profile for learner accounts, and Guardian management when authorized. API keys, base URLs, and provider endpoints are never returned for non-admin requests.
-- **Scoped LLM** — chat turns are routed through the admin-assigned model. If no LLM is granted, the turn is rejected up-front (no silent fallback to the admin's keys).
+- **Redacted Settings page** — theme, language, granted-model summaries, private **OpenAI Codex** sign-in, a Learner profile for learner accounts, and Guardian management when authorized. Deployment credentials and endpoints stay hidden. Where enabled, personal providers show their own URL and key status.
+- **Scoped LLM** — choose an assigned model or one from your own Codex sign-in. Without an available model, chat stops without using the admin’s keys.
 - **Scoped tools** — the composer, the `/settings/tools` page, and every turn only expose the system tools, MCP tools, and CLI apps inside the user's grant whitelist; code execution honors the per-user switch on top of the deployment sandbox policy.
 
 ## Workspace layout
@@ -111,7 +111,7 @@ Deployments upgraded from the pre-v1.5 layout (a sibling `multi-user/` directory
 - ✅ Set a strong `auth_secret` and back it up
 - ✅ Set `cookie_secure: true` in `auth.json` to require HTTPS for the session cookie
 - ✅ Put DeepTutor behind a reverse proxy (Caddy, nginx, Traefik) with TLS termination, pointed at the frontend port (the frontend proxies `/api/*` to the backend internally — no API base needed unless backend and frontend run separately)
-- ✅ Set `cors_origins` to the exact frontend origin when auth is enabled and Web/API are cross-origin
+- ✅ Set `cors_origins` to the exact frontend origin for direct cross-origin browser requests, even with authentication off.
 - ✅ Regularly back up `data/` and each external workspace, including its hidden `.deeptutor/` directory. Stop DeepTutor and all Partner processes before copying files
 - ✅ Docker: keep the `./data:/app/data` volume from `docker-compose.yml`. The sandbox runner no longer mounts `data/user/workspace` or `data/users`: it now gets `/workspace` read-only plus a writable `/workspace/outputs`, and `DEEPTUTOR_RUNNER_ALLOWED_WORKDIRS=/workspace/outputs` rejects any other workdir. `data/system`, `data/users`, and admin `data/user/settings` are no longer visible to it
 - ✅ Docker: all three Compose files set `DEEPTUTOR_WORKSPACE_ROOT=/workspace`, so every account — admin or not — is locked to that one shared content workspace, not `data/users/<uid>/user/workspace`
@@ -124,10 +124,10 @@ deeptutor.example.com {
 }
 ```
 
-The frontend forwards `/api/*` and `/ws/*` to the backend itself, so a single
-`reverse_proxy` at the frontend port is all you need. Then in
-`data/user/settings/system.json` you only set CORS (no API base for this
-single-host setup):
+The frontend forwards `/api/*` and `/ws/*` to the backend, so a single
+`reverse_proxy` at the frontend port is enough. This same-origin setup needs
+no additional CORS entry. If browsers also call a separate API origin directly,
+add the frontend origin in `data/user/settings/system.json`.
 
 ```json
 {

@@ -154,7 +154,8 @@ Changing the embedding model after creating a knowledge base will cause a mismat
 | Parallel | `parallel` | API key | Long page excerpts |
 | Valyu | `valyu` | API key | Adds page text |
 | Kagi | `kagi` | API key | Ranked results |
-| TinyFish | API key | Ranked results with snippets (US/English by default) |
+| Bowmark | `bowmark` | API key | Live web results |
+| TinyFish | `tinyfish` | API key | Ranked results with snippets (US/English by default) |
 | You.com | `you` | API key | Results with passages |
 | Firecrawl | `firecrawl` | API key | Optional page extraction |
 | Olostep | `olostep` | API key | Ranked links with descriptions |
@@ -188,7 +189,7 @@ Provider: Brave
 API key: your-api-key
 ```
 
-The `web_search` tool is enabled by default. With no search profile configured, it uses credential-free DuckDuckGo; add a profile when you want another provider, or select `none` to disable web search explicitly. Search honors the selected engine and resolves vendor search endpoints from saved chat connections where available; DeepSeek V4 chat models use DeepSeek's native web search only when no search profile is configured or DeepSeek is the selected search provider. Older `baidu` and `openrouter` values remain deprecated compatibility choices.
+The `web_search` tool is enabled by default. With no search profile configured, it uses credential-free DuckDuckGo; add a profile when you want another provider, or select `none` to disable web search explicitly. Search honors the selected engine and resolves vendor search endpoints from saved chat connections where available; DeepSeek V4 Pro chat models use DeepSeek's native web search only when no search profile is configured or DeepSeek is the selected search provider. Older `baidu` and `openrouter` values remain deprecated compatibility choices.
 
 The number of results per search is set once in **Settings → Model configuration** (`/settings/model-config`). Providers that accept only certain counts are asked for the next larger one, and the extra results are dropped.
 

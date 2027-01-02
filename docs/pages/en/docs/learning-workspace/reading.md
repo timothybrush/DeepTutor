@@ -68,7 +68,7 @@ The outline jumps by structure, places your saved bookmarks above the document o
 
 Select a passage to highlight or underline it and optionally attach a note to that quote. Marks come in five colours and two visual styles, and the list between the reader and the thread indexes them by locator — page, chapter, slide, or section.
 
-Selecting a passage also makes it the subject of your next message, so "explain this" means *this*, without quoting it back.
+Selection also gives your next message context for “explain this”. In a PDF, choose **Mark area** and drag to select a diagram or equation.
 
 In a PDF, right-click a saved highlight or underline (Control-click on Mac) to change its colour or delete it. Selecting any line targets the whole mark and keeps its note when you change colour. Click a mark and press **Delete** or **Backspace** to remove it. Press **Escape** or click elsewhere to clear the selection.
 

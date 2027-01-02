@@ -7,7 +7,7 @@ quadrant: how-to
 Open **Schedule** (the fourth fixed place in the Focus sidebar), which groups **Calendar** (`/calendar`) and **Task Board** (`/kanban`) as two top tabs to split time planning cleanly between **when you study** and **what to do next**:
 
 - **Calendar is account-scoped**: Your personal and class calendars stay visible across every workspace, while overlay layers dynamically show the active workspace's task deadlines, due reviews, scheduled chat instructions, and study footprints.
-- **Task Board is workspace-scoped**: Each subject workspace keeps its own kanban board (`To do`, `In progress`, `Completed`) for concrete next actions like “Attempt five integration problems” or “Summarize chapter 4.”
+- **Task Board is workspace-scoped**: Each subject workspace keeps its own kanban board (`To do`, `In progress`, `Done`) for concrete next actions like “Attempt five integration problems” or “Summarize chapter 4.”
 
 ![Calendar view with workspace layers](/screenshots/dev/calendar.png)
 
@@ -34,10 +34,10 @@ A one-time reminder missed while DeepTutor was closed appears in its original ch
 
 1. Open **Schedule → Task Board** (`/kanban`), enter an action title, and add the card.
 2. Open a card to add notes or a due date (overdue unfinished cards are highlighted automatically).
-3. Drag cards—or use card action buttons—across **Pending**, **In progress**, and **Completed**.
+3. Drag cards—or use card action buttons—across **To do**, **In progress**, and **Done**.
 4. Filter by **Today** or **This week**, and archive finished cards after an exam or milestone (archived cards can be restored anytime).
 
-You can also ask in chat: "Put this plan on my Task Board." The assistant adds one card per task to the current workspace's board, all in **Pending**, and can later change a card's title, note, due date or column, or archive it. An open card with the same title and due date is not added twice. Cards do not change Mastery Path progress: open that path's *Study* or *Review* session for that.
+You can also ask in chat: "Put this plan on my Task Board." The assistant adds one card per task to the current workspace's board, all in **To do**, and can later change a card's title, note, due date or column, or archive it. An open card with the same title and due date is not added twice. Cards do not change Mastery Path progress: open that path's *Study* or *Review* session for that.
 
 To archive a card through the API, send `PATCH /api/task-board/cards/{card_id}` with `{"archived": true}` in the source workspace. Send `{"archived": false}` to restore it. The card API only supports reversible archiving. It has no permanent delete operation.
 

@@ -59,7 +59,7 @@ DEEPTUTOR_DOCKER_BACKEND_PORT=18001
 
 `next_public_api_base_external`（及其别名 `public_api_base`）作为更低优先级的回退被接受。
 
-如果 auth 已开启且前端 origin 与 API origin 不同，也要设置精确 CORS origins：
+如果浏览器直接跨域调用 API，即使未开启认证，也要在 CORS 列表中添加准确的前端来源。
 
 ```json
 {

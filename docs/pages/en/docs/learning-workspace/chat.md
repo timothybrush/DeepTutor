@@ -15,7 +15,7 @@ Select your [workspace](/docs/learning-workspace/workspaces/) and open **Chat** 
 | **Focus sidebar** | Top workspace switcher, primary **New conversation** + **Search** (`⌘K`) row, five fixed places (**Chat**, **Learning**, **Resources**, **Schedule**, **Partners**), **Recent Chats**, and the footer **Account Menu** (`Personalization` & `Apps and extensions`) + **Settings** gear. |
 | **Unified `+` / `@` context card** | One compact picker for attaching files, mounting apps (**Skills** and **MCP Services**), and referencing items from the four sidebar places (learning items, resources, chat history, agents/memory). Slash commands have been removed in favor of this single context card. |
 | **Flat bottom tray** | Clean single-row controls for **Mode** (`Auto`/`Chat`, `Solve`, `Ask Questions`, `Quiz`, `Research`, `Visualize`, `Video Lesson`), **Create** (draft reusable Skills or interactive HTML pages in [Create Mode & Visual Studio](/docs/multimodal-studio/)), and **AnswerMode**, alongside Persona, Model, and microphone controls. |
-| **Context Budget Chip** | Live token-usage chip directly on the composer showing the exact breakdown by segment (system/prompt blocks, tool schemas, mounted context, and message history) against your global context window. |
+| **Context Budget Chip** | The composer estimates token usage for prompt blocks, tool schemas, mounted context, and history against the effective model window. |
 | **Activity panel** (top-right) | Live trace of tool calls (`Done · 21s`), cited sources, generated files, and uploads, plus an **Open** box to view a URL or local file inline. Adjacent icons save content to **Favorites** or export the thread as Markdown. |
 
 For models with reasoning levels, choose a level in the composer for this conversation. **Model default** marks the currently configured level. Selecting it saves that level in this conversation. **Auto** leaves the choice to the provider. Runtime details show the effort sent on the successful request.
@@ -65,8 +65,8 @@ Use **Solve** (`deep_solve`) when working from a photographed worksheet, textboo
 Use **Research** (`deep_research`) when a quick chat reply is too thin and you need a structured report backed by verifiable citations:
 
 1. Choose **Research** in the **Mode** menu.
-2. Attach a Knowledge Base to restrict or ground research in your own paper library, or leave it off to use the workspace's permitted web and arXiv preprint search.
-3. Ask one bounded research question (for example: `"What changed in retrieval-augmented generation after 2023? Cite the papers you use, and stop at six."`).
+2. Attach a Knowledge Base to ground the report in your library. Web and arXiv searches depend on the tools you enable.
+3. Ask one bounded research question (for example: `"What changed in retrieval-augmented generation after 2023? Cite the papers you use, and stop at six."`). Review and confirm the outline.
 4. Inspect the cited sources before relying on any claim, save key passages to **Favorites** ([Resources & Favorites](/docs/learning-workspace/resources/#favorites)), and synthesize your draft in the [Learning Notebook](/docs/learning-workspace/notebook/).
 
 ### Ask Questions (`Ask Questions`)
@@ -86,14 +86,14 @@ A chat turn is an iterative loop rather than a single text completion:
 1. The model reads your prompt and mounted context, then either answers or plans tool calls.
 2. DeepTutor executes the tools and streams observations into the **Activity** panel.
 3. With `ask_user`, the agent can **pause mid-turn** to ask you a structured clarifying question and resume once you answer.
-4. The live **Context Budget Chip** measures the exact assembled prompt (prompt blocks, tool schemas, attached items, message history) against your global context window (configurable in **Settings → Model configuration**) so you know when to trim context, switch models, or start a fresh thread. Long threads also show a left-gutter tick rail to jump between questions.
+4. The **Context Budget Chip** estimates prompt usage by segment and can use provider-reported counts for calibration. A smaller model limit takes precedence over the shared window in **Settings → Model configuration**. Use the breakdown to trim context, switch models, or start a new thread. In long chats, the left rail jumps between questions.
 
 ![Conversation and its activity controls](/screenshots/dev/chat.png)
 
 ### Three tool tiers & `cron` scheduling
 
 - **User-toggled tools (`Settings → Tools`)**: `brainstorm`, `web_search`, `paper_search`, `zotero_search`, `reason`, `geogebra_analysis`, plus `imagegen` and `videogen` once multimodal models are configured.
-- **Context-mounted tools**: Mounted automatically when relevant—`rag`, `kb_files`, `read_source`, `read_memory`, `write_memory`, `read_skill`, `list_favorites`, `save_favorite`, `question_bank`, `web_fetch`, `github`, `preprint`, `ask_user`, `cron`, mastery/reading tools, and `exec` (Python, C, C++, or shell).
+- **Context-mounted tools**: Mounted automatically when relevant—`rag`, `kb_files`, `read_source`, `read_memory`, `write_memory`, `read_skill`, `list_favorites`, `save_favorite`, `question_bank`, `web_fetch`, `github`, `preprint`, `ask_user`, `cron`, `task_board`, mastery/reading tools, and `exec` (Python, C, C++, or shell).
 - **Scheduled turns (`cron`)**: Ask in plain language (for example, `"Quiz me on chapter 4 every weekday at 9am"`) and `cron` schedules a one-shot, interval, or cron-expression job that runs back inside the same conversation—or delivers out through an IM channel for a [Partner](/docs/channels/).
 
 ## 4. Content workspace files & CLI examples

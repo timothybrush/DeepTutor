@@ -28,7 +28,7 @@ Built-ins: `chat`, `ask_questions`, `deep_solve`, `deep_question`, `deep_researc
 | `-l / --language <code>` | string | `en` | Response language |
 | `--config <key=value>` | repeatable | `[]` | Per-capability config override |
 | `--config-json <json>` | string | — | Base config as JSON; repeated `--config key=value` flags override matching keys |
-| `-f / --format <value>` | string | `rich` | Exactly `json` emits NDJSON; every other value uses rich output |
+| `-f / --format <value>` | string | `rich` | Only `rich` and `json` are accepted. Use `json` for NDJSON. |
 
 ### Examples
 
@@ -309,14 +309,14 @@ Re-indexing isn't a CLI command — it's done from the **Web UI** (Knowledge →
 deeptutor skill list                              # Local skills, with hub provenance
 deeptutor skill search "socratic tutor" --hub eduhub --limit 10
 deeptutor skill install eduhub:socratic-tutor     # Verify → fetch → register
-deeptutor skill install socratic-tutor@1.2.0      # Bare slug defaults to eduhub; @ pins a version
+deeptutor skill install socratic-tutor@1.0.1      # Bare slug defaults to eduhub; @ pins a version
 deeptutor skill install clawhub:gh-release-notes  # Other hubs resolve via their prefix
 deeptutor skill remove socratic-tutor
 ```
 
 Not a DeepTutor user? Every [EduHub](/eduhub/) download is a standard [Agent Skills](https://agentskills.io/specification) folder, so any skill-capable agent (Claude Code, Codex, …) can unzip it into its skills directory and use it as-is.
 
-Hub references use `<hub>:<slug>[@version]` or the owner-qualified `<hub>:<owner>/<slug>[@version]`. Every install runs the same import gate: the hub's security verdict is checked first (flagged packages are refused unless you pass `--allow-unverified`), archives are extracted with zip-slip / zip-bomb guards, support files pass a text/script suffix whitelist so binaries never land in the workspace, and the frontmatter is rewritten to the [Agent Skills](https://agentskills.io/specification) format with the always-on flag stripped, so a downloaded package can't inject itself into every system prompt. Provenance (hub, version, verdict) is recorded in `.hub-lock.json` beside the skill.
+Hub references use `<hub>:<slug>[@version]` or the owner-qualified `<hub>:<owner>/<slug>[@version]`. Every install runs the same import gate: the hub's security verdict is checked first (flagged packages are refused unless you pass `--allow-unverified`), archives are extracted with zip-slip / zip-bomb guards, file count, size, and suffix restrictions apply (extensionless files are allowed), executable bits are stripped, and the frontmatter is rewritten to the [Agent Skills](https://agentskills.io/specification) format with the always-on flag stripped, so a downloaded package can't inject itself into every system prompt. Provenance (hub, version, verdict) is recorded in `.hub-lock.json` beside the skill.
 
 `install` flags: `--name` installs under a different local name, `--force` replaces an existing skill, `--allow-unverified` proceeds past a suspicious verdict.
 

@@ -17,7 +17,7 @@ The runtime home is the deployment storage root, separate from the subject works
 | **From Source** | Current `dev` checkout, local development, and hot reload | [Install from Source](/docs/self-hosting/source/) |
 | **CLI Only** | Headless servers and agent harnesses without the Web UI | [CLI-Only install](/docs/self-hosting/cli-only/) |
 | **Multi-User** | Team or classroom hosting with accounts, roles, and policies | [Multi-user deployment](/docs/self-hosting/multi-user/) |
-| **Desktop** | Single-user macOS, Windows, or Linux app with bundled runtimes | [Desktop quickstart](/docs/get-started/desktop/) |
+| **Desktop** | Run locally on macOS, Windows, or Linux, or connect to a trusted HTTPS server | [Desktop quickstart](/docs/get-started/desktop/) |
 
 ## Settings JSON files
 
@@ -26,7 +26,7 @@ DeepTutor reads runtime configuration from `data/user/settings/*.json` (project-
 | File | What it holds |
 | --- | --- |
 | `interface.json` | Personal interface choices, including language and theme. |
-| `system.json` | Ports and the server-side API base. `next_public_api_base` is the address the frontend server uses to reach the backend; `cors_origins` lists allowed origins when auth is on. |
+| `system.json` | Ports and the server-side API base. `next_public_api_base` is the address the frontend server uses to reach the backend; `cors_origins` lists allowed frontend origins for cross-origin requests, even with auth off. |
 | `document_parsing.json` | The document parsing engine. |
 | `model_catalog.json` | Provider profiles and the selected models. |
 | `auth.json` | Multi-user authentication (`enabled`, `token_expire_hours`, `cookie_secure`—see [Multi-user](/docs/self-hosting/multi-user/)). |

@@ -6,14 +6,14 @@ quadrant: tutorial
 
 ## What is DeepTutor?
 
-DeepTutor is an **AI learning workspace** that runs on your computer.
+DeepTutor is an **AI learning workspace** that runs on your computer or a server you choose.
 
 If a standard AI web chat is a blank Q&A box, DeepTutor is a **personal study desk**:
 
 - **Study with your own materials**: Attach lecture notes, PDFs, papers, or web pages. Replies point back to the exact passage so you can verify what you read.
 - **Separate subjects into workspaces**: Keep calculus, English, and research projects in separate workspaces so chats, notes, practice questions, and knowledge bases stay organized.
 - **More than chat**: Alongside conversation, you get photo problem-solving, practice quizzes, guided Mastery Paths, Immersive Reading, and a Learning Notebook.
-- **Your data stays local**: Notes, chats, and settings live on your computer. Switching AI models does not erase your study history.
+- **Where your data lives** — Local mode saves notes, chats, and settings on your computer. In server mode, the server stores them.
 
 :::note[Why can DeepTutor not reply right after install?]
 DeepTutor provides the learning workspace and tools, while an external **AI model** acts as the brain that writes replies. You do not need to configure every model up front—**connecting one language model is enough to start chatting and studying**.
@@ -21,7 +21,7 @@ DeepTutor provides the learning workspace and tools, while an external **AI mode
 
 ## 1. Download and install Open DeepTutor
 
-**Open DeepTutor** is the double-click desktop app for macOS, Windows, and x64 Linux. It bundles Python and Node.js inside the installer, starts services on loopback automatically, and opens the workspace UI with no terminal required.
+**Open DeepTutor** runs on macOS, Windows, and x64 Linux. It bundles Python and Node.js for local use and can also connect to an existing DeepTutor server.
 
 | Computer & target | Download | Install |
 | --- | --- | --- |
@@ -36,7 +36,7 @@ Each GitHub Release publishes both unversioned links above and versioned package
 Windows builds are currently unsigned, so SmartScreen may ask you to confirm. Choose **More info → Run anyway** to continue.
 :::
 
-Launch **Open DeepTutor**. The first start unpacks the bundled runtime, then opens the workspace window in the default **Focus layout** (**New layout**). You can continue when the workspace switcher at the top and the five fixed sidebar places (**Chat**, **Learning**, **Resources**, **Schedule**, and **Partners**) appear. If the startup screen stays up for several minutes, quit and reopen the app.
+On a fresh install, choose **Run on this computer** to unpack the runtime and start local services. Existing local installations keep their setting. To use a server instead, choose **Connect to server** and enter a trusted HTTPS origin such as `https://school.example.org`, with an optional port and no path. This skips local startup. The steps below cover local mode.
 
 ![First-launch DeepTutor workspace with the upper-left workspace menu open to Settings](/screenshots/dev/quickstart-workspace.png)
 
@@ -102,7 +102,7 @@ If you still see the unconfigured-model message, verify that your model is marke
 
 ## Where data, runtimes, and logs live
 
-Notes, chats, and settings stay inside the app's local workspace folder, which is preserved across upgrades. On Windows, you can click **Minimize to System Tray** in the title bar—or turn on **Preferences → Minimize to System Tray on Close**—to hide the window while local services keep running. Quitting the desktop app stops the services it started (without stopping a separate terminal `deeptutor start`):
+In local mode, notes, chats, and settings stay inside the app's local workspace folder, which is preserved across upgrades. On Windows, you can click **Minimize to System Tray** in the title bar—or turn on **Preferences → Minimize to System Tray on Close**—to hide the window while local services keep running. Quitting the desktop app stops the services it started (without stopping a separate terminal `deeptutor start`):
 
 | Path | macOS | Windows | Linux |
 | --- | --- | --- | --- |

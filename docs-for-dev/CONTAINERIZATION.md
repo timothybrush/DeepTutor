@@ -271,9 +271,9 @@ address the frontend *server* uses to reach the backend — not a URL the
 browser ever sees. `public_api_base` is accepted as a compatibility alias
 and normalized into `next_public_api_base_external` on save.
 
-CORS uses frontend **origins**, not API URLs. With auth disabled,
-DeepTutor permits normal HTTP/HTTPS browser origins by default. With
-auth enabled, add exact frontend origins:
+The bundled same-origin proxy needs no additional CORS entry. If a browser
+calls the backend across origins, list the exact frontend **origins** in
+`system.json` even when authentication is disabled.
 
 ```json
 {
@@ -628,7 +628,7 @@ renormalized on save.
   `/api/*` and `/ws/*` via the `dt_token` cookie. `web/proxy.ts` reads
   `DEEPTUTOR_AUTH_ENABLED` (exported by the entrypoint on every start)
   to decide whether to require the cookie.
-- CORS uses frontend **origins**, not API URLs. With auth enabled, set
+- For direct cross-origin browser calls, always set
   `cors_origins` in `system.json` to the exact frontend origins the
   deployment serves.
 - Optional request screening (rate limit, IP allow/deny lists, attack-pattern

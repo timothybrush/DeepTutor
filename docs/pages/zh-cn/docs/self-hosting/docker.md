@@ -15,7 +15,7 @@ docker run --rm --name deeptutor \
   ghcr.io/hkuds/deeptutor:latest
 ```
 
-> **仅需映射 `3782` 端口。** 浏览器只与前端 origin 通信；容器内的 Next.js 中间件（`web/proxy.ts`）会在容器内部将 `/api/*` 与 `/ws/*` 转发给 FastAPI 后端，无需把 `8001` 暴露到宿主机（仅在需要用 `curl` 或脚本直连后端 API 时才可选映射 `-p 127.0.0.1:8001:8001`）。
+> **仅需映射 `3782` 端口。** 浏览器只与前端 origin 通信；容器内的 Next.js 服务会在容器内部将 `/api/*` 与 `/ws/*` 转发给 FastAPI 后端，无需把 `8001` 暴露到宿主机（仅在需要用 `curl` 或脚本直连后端 API 时才可选映射 `-p 127.0.0.1:8001:8001`）。
 
 打开 <http://127.0.0.1:3782>。首次启动会自动创建 `/app/data/user/settings/*.json`，进入网页设置页配置模型提供方即可。配置、API key、日志、默认内容工作区、记忆、知识库与伙伴工作区（`data/partners/<id>/`）均持久化在 `deeptutor-data` 卷中。可选依赖请通过环境变量 `DEEPTUTOR_EXTRAS`（系统包用 `DEEPTUTOR_APT_PACKAGES`）声明在容器部署上，容器每次启动会自动补齐。
 
@@ -59,7 +59,7 @@ docker rm deeptutor           # 删除（volume 仍保留）
 
 ## 远程 Docker / 反向代理
 
-浏览器始终只跟前端 origin（`:3782`）通信；容器里的 Next.js 中间件会在服务端把 `/api/*` 和 `/ws/*` 转发给 `localhost:8001` 上的后端。所以常见的**单容器**场景下，你完全**不需要**配置任何 API base —— 把反向代理 / TLS 终止器指向发布出来的 `:3782` 即可：
+浏览器始终只跟前端 origin（`:3782`）通信；容器里的 Next.js会在服务端把 `/api/*` 和 `/ws/*` 转发给 `localhost:8001` 上的后端。所以常见的**单容器**场景下，你完全**不需要**配置任何 API base —— 把反向代理 / TLS 终止器指向发布出来的 `:3782` 即可：
 
 ```text
 deeptutor.example.com {
@@ -77,7 +77,7 @@ deeptutor.example.com {
 
 `next_public_api_base_external`（及其别名 `public_api_base`）作为更低优先级的回退被接受，保存时会归一化。
 
-CORS 只在开启 auth 且前端跨 origin 时才有意义：`cors_origins` 列出哪些前端页面 origin 可以调用后端。未开启 auth 时，DeepTutor 默认允许正常 HTTP/HTTPS 浏览器 origin。
+浏览器直接跨域访问后端时，即使没有开启认证，也要在 `cors_origins` 中列出准确的前端来源（协议、域名和端口）。使用内置同源代理时无需额外配置。
 
 ```json
 {

@@ -120,3 +120,23 @@ def test_docker_uses_validated_tag_and_stable_latest_only(tmp_path: Path) -> Non
     assert "needs.validate-release-tag.outputs.image_tag" in tags
     assert "github.event.release.prerelease == false" in tags
     assert "needs.validate-release-tag.outputs.is_stable == 'true'" in tags
+
+
+def test_pypi_stages_first_publication_before_modules_and_core(tmp_path: Path) -> None:
+    document, job = _workflow("pypi")
+    steps = document["jobs"][job]["steps"]
+    staging = next(step for step in steps if step["name"] == "Stage wheels in publication order")
+    uploads = [step for step in steps if "gh-action-pypi-publish" in step.get("uses", "")]
+    assert steps.index(staging) < steps.index(uploads[0])
+    assert all(step["if"] == "${{ !inputs.bootstrap }}" for step in [staging, *uploads])
+    assert all(step["with"]["skip-existing"] == "${{ inputs.resume || false }}" for step in uploads)
+
+    packages = tmp_path / "dist/deeptutor"
+    packages.mkdir(parents=True)
+    expected = ["deeptutor_math_verify", "deeptutor_web", "deeptutor"]
+    for name in expected:
+        (packages / f"{name}-1.8.1-py3-none-any.whl").touch()
+    subprocess.run(["bash", "-c", staging["run"]], cwd=tmp_path, check=True)
+    for step, name in zip(uploads, expected, strict=True):
+        folder = tmp_path / step["with"]["packages-dir"]
+        assert [p.name for p in folder.iterdir()] == [f"{name}-1.8.1-py3-none-any.whl"]

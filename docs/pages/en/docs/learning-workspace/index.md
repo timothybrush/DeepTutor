@@ -41,7 +41,7 @@ DeepTutor separates everything you collect, study, and build into three clear la
 | **Learning place** | [Immersive Reading](/docs/learning-workspace/reading/) | Unified library for PDFs, EPUBs, web pages, video & audio with citations, highlights, and annotated exports. |
 | | [Books](/docs/learning-workspace/books/) | Compile your materials into interactive multi-chapter books with side-by-side Page Chat. |
 | | [Mastery Path](/docs/learning-workspace/mastery/) | Break a learning goal into ordered waypoints and record demonstrated mastery. |
-| | [Questions & Practice](/docs/learning-workspace/questions/) | Author or import exams (up to 500 Qs), export CSV/JSON/Anki, run spaced-recall reviews, and track progress. |
+| | [Questions & Practice](/docs/learning-workspace/questions/) | Author or import exams (up to 500 Qs), export CSV/XLSX/JSON/Markdown/Anki, run spaced-recall reviews, and track progress. |
 | **Resources place** | [Knowledge Center](/docs/learning-workspace/knowledge/) | Build local RAG libraries, zero-copy MCP KBs (Notion, GitHub, DeepWiki), Zotero/GitHub/Web sync, and per-KB parsing. |
 | | [Learning Notebook](/docs/learning-workspace/notebook/) | Write block-based notes under Resources with 11 AI-fillable Learning Blocks, Dito suggestions, and Favorites insertion. |
 | | [Resources & Favorites](/docs/learning-workspace/resources/) | Search across workspace resources, curate Favorites snapshots, and see how workspace assets relate to account assets. |

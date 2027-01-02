@@ -41,7 +41,7 @@ DeepTutor 将你收集、学习与创作的内容划分为三层清晰结构：
 | **学习入口** | [沉浸式阅读](/zh-cn/docs/learning-workspace/reading/) | 统一的 PDF、EPUB、网页与音视频精读库，支持引用跳转、高亮批注与导出。 |
 | | [互动书籍](/zh-cn/docs/learning-workspace/books/) | 把知识库编译成带交互块与页旁问答（Page Chat）的结构化章节。 |
 | | [精通之路](/zh-cn/docs/learning-workspace/mastery/) | 与导师共同拆解学习路线，按路标检验并记录掌握证据。 |
-| | [出题与练习](/zh-cn/docs/learning-workspace/questions/) | 手动出题或自动拆分试卷（最高 500 题）、导出 CSV/JSON/Anki、每日回忆复习与学习进度追踪。 |
+| | [出题与练习](/zh-cn/docs/learning-workspace/questions/) | 手动出题或自动拆分试卷（最高 500 题）、导出 CSV/XLSX/JSON/Markdown/Anki、每日回忆复习与学习进度追踪。 |
 | **资料入口** | [知识库](/zh-cn/docs/learning-workspace/knowledge/) | 本地 RAG 索引、零拷贝 MCP 知识库（Notion、GitHub、DeepWiki）、Zotero/GitHub/Web 同步与单库解析覆写。 |
 | | [学习笔记本](/zh-cn/docs/learning-workspace/notebook/) | 位于资料入口下的块式笔记，内置 11 种 AI 可填充学习块、Dito 侧栏建议与收藏插入。 |
 | | [资料与收藏夹](/zh-cn/docs/learning-workspace/resources/) | 统一检索工作区资料、整理收藏夹快照，并理清工作区资料与账号资产的边界。 |

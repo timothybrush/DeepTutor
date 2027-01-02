@@ -74,7 +74,10 @@ DeepTutor is an **agent-native learning workspace** where tutoring, research, an
 
 ### 📦 Releases
 
-- **2026-12-29** [v1.8.0](https://github.com/HKUDS/DeepTutor/releases/tag/v1.8.0) — Focused layout with top tabs, rebuilt Quick setup & Model configuration, more image/video/voice/search providers, context limits & compaction, interactive HTML pages & EduHub in chat, MCP & Zotero KBs, Question Bank & Mastery upgrades, Spanish & Russian UI, and Windows tray support.
+- **2027-01-03** [v1.8.1](https://github.com/HKUDS/DeepTutor/releases/tag/v1.8.1) — Review across folders, mark up PDFs, check formulas, and resume research on another device.
+- **2026-12-29** [v1.8.0](https://github.com/HKUDS/DeepTutor/releases/tag/v1.8.0) — Focus layout, simpler model setup, context compaction, interactive lessons, and new knowledge sources.
+
+> ✨ **v1.8.1 is live.** Web app · `pip install -U "deeptutor[full]"` · CLI · `pip install -U deeptutor`
 
 <details>
 <summary><b>Past releases (more than 1 week ago)</b></summary>

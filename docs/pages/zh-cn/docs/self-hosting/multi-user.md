@@ -4,7 +4,7 @@ description: 打开认证开关，DeepTutor 就变成多租户部署 —— 每�
 quadrant: how-to
 ---
 
-打开认证开关，DeepTutor 就变成多租户部署 —— **每个用户拥有独立的工作区**，**资源由管理员统一编排**。第一个注册的人成为 admin，代表其他人配置模型、API key 与知识库。后续账号由 admin 创建（邀请制），每个人有自己作用域内的对话历史 / 记忆 / 笔记本 / 知识库和私密个人书。他们能看到获分配的 LLM、KB 与 skill，自己创建或获分配的 partner，以及按 read/edit 等级授权的管理员共享书。
+打开认证开关，DeepTutor 就变成多租户部署 —— **每个用户拥有独立的工作区**，**资源由管理员统一编排**。第一个注册的人成为 admin，代表其他人配置模型、API key 与知识库。管理员负责创建后续账号。使用本地认证时，组长也能为本组创建标准账号。每个人有独立的对话历史 / 记忆 / 笔记本 / 知识库和私密个人书。他们能看到获分配的 LLM、KB 与 skill，自己创建或获分配的 partner，以及按 read/edit 等级授权的管理员共享书。
 
 ## 快速上手（5 步）
 
@@ -39,8 +39,8 @@ deeptutor start
 ## admin 能看到什么
 
 - **完整的设置页面**，在 `/settings` —— 管理可复用的 vendor Connections，以及 LLM、Task Models、embedding、search、TTS、STT、图像与视频服务的 profiles。Task Models 负责会话标题、Home 起始建议、阅读辅助以及 Math Animator/Video Lesson 修复；留空时继承 LLM。
-- **用户管理**，在 `/admin/users` —— 创建 Standard、Learner 或 Custom 账号（或从 CSV 批量导入），再提升、降级或删除，可单个也可批量。创建 Learner 时会初始化受限学习授权与资料；第一个 admin 出现后公开 `/register` 会关闭，后续账号通过管理员接口创建。
-- **授权编辑器** —— 对每个非 admin 用户，挑选他们可用的 LLM 模型、知识库、skill 和 partner，把系统工具（联网搜索、论文搜索……）、MCP 工具和已安装的 CLI 应用收窄成白名单，也可以彻底关掉代码执行。工具白名单与 partner 配置同语义：*Default* 全部放行，*Custom* 是显式白名单。授权只带**逻辑 ID**；API key 永远不会越过授权边界。
+- **用户管理**，在 `/admin/users` —— 创建 Standard、Learner 或 Custom 账号（或从 CSV 批量导入），再提升、降级或删除，可单个也可批量。创建 Learner 时会初始化受限学习授权与资料；第一个 admin 出现后公开 `/register` 会关闭，组长只能把自己已获授权的模型、知识库和技能分配给组员。
+- **授权编辑器** —— 对每个非 admin 用户，挑选他们可用的 LLM 模型、知识库、skill 和 partner，把系统工具（联网搜索、论文搜索……）、MCP 工具和已安装的 CLI 应用收窄成白名单，也可以彻底关掉代码执行。可选内置工具默认不受限。非管理员需要按 MCP 工具名和 CLI 应用 ID 获得明确授权。授权只带**逻辑 ID**；API key 永远不会越过授权边界。
 - **Book access 编辑器** —— 允许创建个人书，为共享管理员书设置默认权限（`none` 或 `read`），并逐书覆盖为 `none`、`read` 或协作 `edit`。共享删除不下放；进度、书签、测验作答、capture 与 Page Chat 关联保持私密。
 - **Hub skill 安装** —— `POST /api/multi-user/admin/skills/install`（admin-only）把 ClawHub 等外部 hub 的 skill 导入 admin catalog。安装 ≠ 分配：在 grant 分配之前，其他用户看不到这个 skill，admin 可以先自己验证。每次安装都进审计追踪。
 - **审计追踪** —— 每次授权变更和被授权资源的访问都会追加到 `data/system/audit/usage.jsonl`。
@@ -50,8 +50,8 @@ deeptutor start
 - **独立工作区**，在 `data/users/<uid>/` 下 —— 自己的对话历史（`chat_history.db`）、记忆、笔记本和个人知识库。只有 Docker 内容工作区是共享的。
 - **只读访问** admin 分配的知识库和 skill，在他们自己的资源旁边以 "Assigned by admin" 徽章并列展示。
 - **受限的共享书访问** —— 获准的管理员书可以只读，也可以协作编辑；标准内容保持共享，而每位读者的进度、书签、测验作答、capture 与 Page Chat 关联保持私密。
-- **删减版设置页面** —— 展示主题、语言、已授权模型摘要、自己的 **OpenAI Codex** 登录、学习者账号的 Learner profile，以及获授权时的 Guardian 管理。API key、base URL 和 provider endpoint 不会返回给非 admin 请求。
-- **作用域内的 LLM** —— 对话轮次通过 admin 分配的模型走。如果没有授权的 LLM，那一轮会被直接拒绝（不会偷偷 fallback 到 admin 的 key）。
+- **删减版设置页面** —— 展示主题、语言、已授权模型摘要、自己的 **OpenAI Codex** 登录、学习者账号的 Learner profile，以及获授权时的 Guardian 管理。部署方的密钥和服务地址保持隐藏。启用个人服务商后，可查看自己的地址和密钥配置状态。
+- **可用模型** —— 可以选择管理员分配的模型或本人登录 Codex 后可用的模型。没有可用模型时，对话会停止，不会自动使用管理员的密钥。
 - **作用域内的工具** —— 输入框、`/settings/tools` 页面以及每一轮对话都只暴露授权白名单内的系统工具、MCP 工具和 CLI 应用；代码执行在部署沙箱策略之上再尊重每用户开关。
 
 ## 工作区布局
@@ -108,7 +108,7 @@ data/
 - ✅ 设置一个强 `auth_secret` 并备份
 - ✅ 在 `auth.json` 里设 `cookie_secure: true`，让 session cookie 必须走 HTTPS
 - ✅ 把 DeepTutor 放在反向代理后面（Caddy、nginx、Traefik），用 TLS termination，指向前端端口（前端会在内部把 `/api/*` 转发给后端 —— 除非后端和前端分开跑，否则不需要配置 API base）
-- ✅ auth 开启且 Web/API 跨 origin 时，把 `cors_origins` 设成精确前端 origin
+- ✅ 浏览器直接跨域访问 API 时，无论是否开启认证，都要把准确的前端来源加入 `cors_origins`。
 - ✅ 定期完整备份 `data/` 和每个外部工作区，包括工作区内的隐藏目录 `.deeptutor/`。复制文件前，先停止 DeepTutor 和所有 Partner 进程
 - ✅ Docker：保留 `docker-compose.yml` 里的 `./data:/app/data` 卷。runner 不再挂载 `data/user/workspace` 和 `data/users`，改为只读挂载 `/workspace` 加可写的 `/workspace/outputs`，`DEEPTUTOR_RUNNER_ALLOWED_WORKDIRS=/workspace/outputs` 拒绝其他 workdir。`data/system`、`data/users` 与 admin 的 `data/user/settings` 都不再可见
 - ✅ Docker：三个 Compose 文件都设了 `DEEPTUTOR_WORKSPACE_ROOT=/workspace`，所有账号（含 admin）共用这一个内容工作区，而非各自的 `data/users/<uid>/user/workspace`
@@ -121,7 +121,7 @@ deeptutor.example.com {
 }
 ```
 
-前端会自己把 `/api/*` 和 `/ws/*` 转发给后端，所以只要一条指向前端端口的 `reverse_proxy` 就够了。然后在 `data/user/settings/system.json` 里只配 CORS（这种单机部署不需要 API base）：
+前端会将 `/api/*` 和 `/ws/*` 转发到后端。一条指向前端端口的 `reverse_proxy` 即可，同源访问无需额外配置。如果浏览器还会跨域直连 API，请在 `data/user/settings/system.json` 里添加前端来源。
 
 ```json
 {

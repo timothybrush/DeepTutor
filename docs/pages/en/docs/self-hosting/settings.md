@@ -90,13 +90,13 @@ The **Models & services** group covers every model provider and media capability
 - **Quick setup** (`/settings/quick-setup`) — absorbs the previous Connections view. Run the 3-stage wizard (**Provider → Connect → Models**) or manage saved provider connections from the service summary row (**DeepTutor** is listed first alongside ModelGo, Modelflare, and SiliconFlow). Enter a vendor key once and reuse it across every service that vendor serves.
 - **Model configuration** (`/settings/model-config`) — consolidates default selections, background task overrides, fallback chains, chat context limits, harness limits, and per-feature settings (see below).
 - **Language models** (`/settings/llm`) and **Embedding models** (`/settings/embedding`) — master–detail profiles and model catalogs; credential edits trigger model discovery for bulk import, with automatic detection or manual overrides for tools, images, JSON, and reasoning.
-- **Search** (`/settings/search`) — selects the active web search engine, reuses vendor search endpoints from saved chat connections, supports DeepSeek V4 native search, and configures the web fetch backend.
+- **Search** (`/settings/search`) — selects the active web search engine, reuses vendor search endpoints from saved chat connections, supports DeepSeek V4 Pro native search, and configures the web fetch backend.
 - **Voice** (`/settings/voice`) — unifies **Text-to-Speech** (read-aloud) and **Speech-to-Text** (composer microphone) with live voice discovery and an inline audio test.
 - **Multimodal generation** (`/settings/multimodal`) — unifies **Image Generation** and **Video Generation** (which expose `imagegen` and `videogen` as chat tools) with a live preview test.
 
 Use **Test** before **Apply**—a green test confirms the profile can complete a minimal call, not that the model fits every capability.
 
-To enable the preview, start the single-user Desktop app with `DEEPTUTOR_CHATGPT_PLAN_ENABLED=1`. Connecting a ChatGPT Plan account and granting usage leave the current model unchanged. Select the model separately. In **Search**, enable plan search for that account and enable the Web Search tool to test citations. An explicit search engine or disabled search takes precedence. In that case plan chats stay text-only and no query is forwarded to another engine. Other models keep their search configuration.
+To enable the preview, start local single-user Desktop on macOS or Windows with `DEEPTUTOR_CHATGPT_PLAN_ENABLED=1`. Connecting a ChatGPT Plan account and granting usage leave the current model unchanged. Select the model separately. In **Search**, enable plan search for that account and enable the Web Search tool to test citations. An explicit search engine or disabled search takes precedence. In that case plan chats stay text-only and no query is forwarded to another engine. Other models keep their search configuration.
 
 ### Model configuration
 

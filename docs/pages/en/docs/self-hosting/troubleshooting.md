@@ -66,8 +66,8 @@ address the frontend server uses to reach the backend, then restart:
 `next_public_api_base_external` (and its alias `public_api_base`) are accepted as
 lower-precedence fallbacks.
 
-If auth is enabled and the frontend origin differs from the API origin, also
-set exact CORS origins:
+If the browser calls a different API origin directly, add the exact frontend
+origin to the CORS list even with authentication disabled.
 
 ```json
 {
@@ -259,7 +259,7 @@ If not, run `conda activate deeptutor` in a fresh shell.
 
 Open the browser dev tools (⌥⌘I) and check the Console tab. Common causes:
 
-- **CORS errors** — frontend at one origin, backend at another, and the backend isn't on the allowed-origins list. Edit `data/user/settings/system.json` and add your frontend origin to `cors_origins`.
+- **CORS errors** — frontend at one origin, backend at another, and the frontend isn't on the allowed-origins list. Edit `data/user/settings/system.json` and add your frontend origin to `cors_origins`.
 - **404 on `/_next/...`** — the static bundle wasn't built. From source: `cd web && npm run build`.
 - **Backend not reachable** — verify `curl http://localhost:8001/` returns JSON.
 
